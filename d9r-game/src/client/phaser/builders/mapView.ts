@@ -122,7 +122,16 @@ export function buildTitleView(scene: GameScene): void {
     scene.titleGroup.add([bgRect, text]);
   };
 
-  scene.titleGroup.add([bg, shade]);
+  const versionLabel = scene.add
+    .text(PAD + 4, PAD + 4, 'v0.9.2', {
+      fontSize: '9px',
+      fontFamily: FONT.sans,
+      color: '#ffffff',
+    })
+    .setOrigin(0, 0)
+    .setAlpha(0.45);
+
+  scene.titleGroup.add([bg, shade, versionLabel]);
   makeButton(520, 'New Game', () => scene.showNewGameConfirm());
   makeButton(574, 'Continue', () => scene.handleContinue());
   makeButton(628, 'Help', () => scene.setView('help'));
