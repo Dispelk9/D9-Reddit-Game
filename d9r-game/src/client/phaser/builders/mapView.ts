@@ -123,7 +123,7 @@ export function buildTitleView(scene: GameScene): void {
   };
 
   const versionLabel = scene.add
-    .text(PAD + 4, PAD + 4, 'v0.9.2', {
+    .text(PAD + 4, PAD + 4, `v${__APP_VERSION__}`, {
       fontSize: '9px',
       fontFamily: FONT.sans,
       color: '#ffffff',
