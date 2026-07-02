@@ -225,7 +225,23 @@ export function handleAction(
     // ── Single-hero action (skill / ultimate) ──────────────────────────
     if (activeHero) {
       const seq = getHeroEffectSeq(activeHero, action, selectedSkill);
-      const seqDuration = spawnEffectSequence(scene, seq, scene.bossCX, scene.bossCY);
+      let seqDuration = 0;
+      if (selectedSkill?.kind === 'heal') {
+        healingFloats.forEach(({ index }) => {
+          const slot = scene.heroSlots[index];
+          if (slot) {
+            seqDuration = spawnEffectSequence(scene, seq, slot.iconCX, slot.iconCY);
+            scene.tweens.add({
+              targets: slot.icon,
+              tint: 0x88ff88,
+              duration: 200,
+              yoyo: true,
+            });
+          }
+        });
+      } else {
+        seqDuration = spawnEffectSequence(scene, seq, scene.bossCX, scene.bossCY);
+      }
       bossAttackDelay = seqDuration + 120;
 
       if (bossDamage > 0) {

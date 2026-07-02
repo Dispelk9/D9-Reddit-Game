@@ -1,13 +1,12 @@
 import Phaser from 'phaser';
-import { BOSS_SPRITE_MAP } from '../../../shared/game/data/raidBosses';
 import { COLORS, FONT, H, W } from '../constants';
 import {
   EFFECT_ASSETS,
   SEQ_ASSETS,
-  HERO_SPRITE_CONFIG,
   HUD_KEY,
   TITLE_SCREEN_KEY,
 } from './BootScene';
+import { generateAllCorporateSprites } from '../generator/index';
 
 // Loads all heavy game assets while displaying the title screen.
 // BootScene only loads the small title preview; this scene handles the rest.
@@ -68,26 +67,8 @@ export class PreloadScene extends Phaser.Scene {
       'assets/backgrounds/Battle-background-hazy-hills-files/PNG/HUD.png'
     );
 
-    // ── Hero sprites (individual 512×512 PNGs, one per hero) ────────────
-    const HERO_FILES: Record<string, string> = {
-      'hero-frontend-developer':
-        'assets/sprites/heroes/boy_frontend_developer.png',
-      'hero-backend-developer':
-        'assets/sprites/heroes/girl_backend_developer.png',
-      'hero-devops-engineer': 'assets/sprites/heroes/girl_devops_engineer.png',
-      'hero-qa-tester': 'assets/sprites/heroes/boy_qa_tester.png',
-      'hero-security-engineer':
-        'assets/sprites/heroes/girl_security_engineer.png',
-      'hero-data-engineer': 'assets/sprites/heroes/man_data_engineer.png',
-    };
-    Object.entries(HERO_FILES).forEach(([key, path]) =>
-      this.load.image(key, path)
-    );
-
-    // ── Boss & mini-boss sprites (individual PNGs) ────────────────────────
-    Object.entries(BOSS_SPRITE_MAP).forEach(([key, path]) => {
-      this.load.image(key, path);
-    });
+    // ── Hero & boss sprites (procedurally generated) ─────────────────────
+    generateAllCorporateSprites(this);
 
     // ── Battle effects ────────────────────────────────────────────────────
     EFFECT_ASSETS.forEach(({ key, path }) => {
@@ -99,14 +80,6 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create() {
-    const nearest = Phaser.Textures.FilterMode.NEAREST;
-    Object.values(HERO_SPRITE_CONFIG).forEach(({ key }) => {
-      this.textures.get(key).setFilter(nearest);
-    });
-    Object.keys(BOSS_SPRITE_MAP).forEach((key) => {
-      this.textures.get(key).setFilter(nearest);
-    });
-
     this.scene.start('Game');
   }
 }
