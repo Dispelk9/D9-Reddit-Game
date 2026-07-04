@@ -9,7 +9,7 @@
  */
 
 import { CharConfig, Skeleton, CharPalette, SuitVariant } from './types';
-import { withArmRaised } from './pose';
+import { withArmRaised, withArmAtAngle, getStanceArmAngle } from './pose';
 
 // ---------------------------------------------------------------------------
 // Utility helpers
@@ -1140,7 +1140,8 @@ export function drawJacketArms(
   sk: Skeleton,
   pal: CharPalette,
   variant: SuitVariant,
-  armsUp = false
+  armsUp = false,
+  stanceAngle = 0
 ): void {
   const { cx, shoulderY, shoulderW, elbowY, handY, armW } = sk;
   const sw = shoulderW / 2;
@@ -1326,8 +1327,8 @@ export function drawJacketArms(
     withArmRaised(ctx, sk, 'left', () => drawArm('left'));
     withArmRaised(ctx, sk, 'right', () => drawArm('right'));
   } else {
-    drawArm('left');
-    drawArm('right');
+    withArmAtAngle(ctx, sk, 'left', stanceAngle, () => drawArm('left'));
+    withArmAtAngle(ctx, sk, 'right', stanceAngle, () => drawArm('right'));
   }
 
   // Shoulder epaulettes for military
@@ -1372,7 +1373,7 @@ function drawClassicSuit(
   drawJacketBody(ctx, sk, pal, 'classic');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'classic');
-  drawJacketArms(ctx, sk, pal, 'classic', armsUp);
+  drawJacketArms(ctx, sk, pal, 'classic', armsUp, getStanceArmAngle(cfg.pose));
 }
 
 function drawDoubleBreasted(
@@ -1387,7 +1388,7 @@ function drawDoubleBreasted(
   drawJacketBody(ctx, sk, pal, 'double_breasted');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'double_breasted');
-  drawJacketArms(ctx, sk, pal, 'double_breasted', armsUp);
+  drawJacketArms(ctx, sk, pal, 'double_breasted', armsUp, getStanceArmAngle(cfg.pose));
 }
 
 function drawThreePiece(
@@ -1402,7 +1403,7 @@ function drawThreePiece(
   drawJacketBody(ctx, sk, pal, 'three_piece');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'three_piece');
-  drawJacketArms(ctx, sk, pal, 'three_piece', armsUp);
+  drawJacketArms(ctx, sk, pal, 'three_piece', armsUp, getStanceArmAngle(cfg.pose));
 }
 
 function drawTurtleneck(
@@ -1417,7 +1418,7 @@ function drawTurtleneck(
   drawJacketBody(ctx, sk, pal, 'turtleneck');
   // No shirt/tie for turtleneck — lapel draws the collar
   drawLapels(ctx, sk, pal, 'turtleneck');
-  drawJacketArms(ctx, sk, pal, 'turtleneck', armsUp);
+  drawJacketArms(ctx, sk, pal, 'turtleneck', armsUp, getStanceArmAngle(cfg.pose));
 }
 
 function drawBlazerCasual(
@@ -1432,7 +1433,7 @@ function drawBlazerCasual(
   drawJacketBody(ctx, sk, pal, 'blazer_casual');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'blazer_casual');
-  drawJacketArms(ctx, sk, pal, 'blazer_casual', armsUp);
+  drawJacketArms(ctx, sk, pal, 'blazer_casual', armsUp, getStanceArmAngle(cfg.pose));
 }
 
 function drawMilitary(
@@ -1447,7 +1448,7 @@ function drawMilitary(
   drawJacketBody(ctx, sk, pal, 'military');
   // No tie for military; collar rendered in lapels
   drawLapels(ctx, sk, pal, 'military');
-  drawJacketArms(ctx, sk, pal, 'military', armsUp);
+  drawJacketArms(ctx, sk, pal, 'military', armsUp, getStanceArmAngle(cfg.pose));
   // Utility belt
   _drawUtilityBelt(ctx, sk, pal);
 }
@@ -1594,7 +1595,7 @@ function drawRobe(
     if (armsUp) {
       withArmRaised(ctx, sk, side, drawSleeve);
     } else {
-      drawSleeve();
+      withArmAtAngle(ctx, sk, side, getStanceArmAngle(cfg.pose), drawSleeve);
     }
   });
 
@@ -1613,7 +1614,7 @@ function drawArmorSuit(
   drawBoots(ctx, sk, pal, 'armor_suit');
   drawJacketBody(ctx, sk, pal, 'armor_suit');
   drawLapels(ctx, sk, pal, 'armor_suit');
-  drawJacketArms(ctx, sk, pal, 'armor_suit', armsUp);
+  drawJacketArms(ctx, sk, pal, 'armor_suit', armsUp, getStanceArmAngle(cfg.pose));
   _drawUtilityBelt(ctx, sk, pal);
 }
 

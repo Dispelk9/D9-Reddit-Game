@@ -46,7 +46,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['laptop'],
       element: 'light',              // holy → light
       auraColor: 'violet',           // purple → violet
-      pose: 'holding_tablet',
+      pose: 'casual',
       rarity: 'rare',
       skinTone: '#F5DEB3',
       hairColor: '#8B4513',
@@ -130,7 +130,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'water',                    // ice → water
       auraColor: 'blue',
-      pose: 'holding_clipboard',
+      pose: 'casual',
       rarity: 'common',
       skinTone: '#F0C8A0',
       hairColor: '#C8860A',
@@ -158,7 +158,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['staff'],                // baton → staff
       element: 'shadow',
       auraColor: 'violet',               // purple → violet
-      pose: 'arms_crossed',
+      pose: 'boxer',
       rarity: 'epic',
       skinTone: '#C4956A',
       hairColor: '#2C1810',
@@ -198,7 +198,7 @@ export const ALL_ROLES: RoleConfig[] = [
   {
     id: 'product-owner',
     title: 'Product Owner',
-    rarity: 'epic',
+    rarity: 'common', // cosmetic only, matches config.rarity below
     config: {
       race: 'human',
       gender: 'male',
@@ -214,8 +214,8 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['phone'],            // tablet → phone
       element: 'light',              // holy → light
       auraColor: 'yellow',
-      pose: 'confident',
-      rarity: 'epic',
+      pose: 'guard',
+      rarity: 'common', // bosses skip the collectible-hero rarity shine
       skinTone: '#E8C49A',
       hairColor: '#8B6914',
       eyeColor: '#8B6914',
@@ -226,7 +226,7 @@ export const ALL_ROLES: RoleConfig[] = [
   {
     id: 'project-manager',
     title: 'Project Manager',
-    rarity: 'epic',
+    rarity: 'common', // cosmetic only, matches config.rarity below
     config: {
       race: 'human',
       gender: 'female',
@@ -242,8 +242,8 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'light',              // holy → light
       auraColor: 'yellow',
-      pose: 'holding_clipboard',
-      rarity: 'epic',
+      pose: 'casual',
+      rarity: 'common', // bosses skip the collectible-hero rarity shine
       skinTone: '#F5CDA0',
       hairColor: '#4A1942',
       eyeColor: '#7B68EE',
@@ -254,7 +254,7 @@ export const ALL_ROLES: RoleConfig[] = [
   {
     id: 'tech-lead',
     title: 'Tech Lead',
-    rarity: 'epic',
+    rarity: 'common', // cosmetic only, matches config.rarity below
     config: {
       race: 'elf',
       gender: 'male',
@@ -270,8 +270,8 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['phone'],            // tablet → phone
       element: 'lightning',
       auraColor: 'blue',
-      pose: 'arms_crossed',
-      rarity: 'epic',
+      pose: 'boxer',
+      rarity: 'common', // bosses skip the collectible-hero rarity shine
       skinTone: '#E8D5C4',
       hairColor: '#A8C8D8',
       eyeColor: '#22AA55',
@@ -282,7 +282,7 @@ export const ALL_ROLES: RoleConfig[] = [
   {
     id: 'engineering-manager',
     title: 'Engineering Manager',
-    rarity: 'epic',
+    rarity: 'common', // cosmetic only, matches config.rarity below
     config: {
       race: 'elf',
       gender: 'male',
@@ -298,8 +298,8 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['phone'],            // tablet → phone
       element: 'nature',
       auraColor: 'green',
-      pose: 'confident',
-      rarity: 'epic',
+      pose: 'guard',
+      rarity: 'common', // bosses skip the collectible-hero rarity shine
       skinTone: '#E8D5C4',
       hairColor: '#6B4C2A',
       eyeColor: '#22AA55',
@@ -326,7 +326,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['phone'],            // tablet → phone
       element: 'fire',
       auraColor: 'red',
-      pose: 'confident',
+      pose: 'guard',
       rarity: 'legendary',
       skinTone: '#8B0000',
       hairColor: '#1A0000',
@@ -354,7 +354,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'fire',
       auraColor: 'red',
-      pose: 'arms_crossed',
+      pose: 'boxer',
       rarity: 'legendary',
       skinTone: '#8B0000',
       hairColor: '#1A0000',
@@ -382,7 +382,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'none',
       auraColor: 'white',
-      pose: 'holding_clipboard',
+      pose: 'casual',
       rarity: 'common',
       skinTone: '#F5E6D3',
       hairColor: '#D4A8B8',
@@ -410,7 +410,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['staff', 'shield'],  // baton → staff
       element: 'shadow',
       auraColor: 'violet',           // purple → violet
-      pose: 'arms_crossed',
+      pose: 'boxer',
       rarity: 'common',
       skinTone: '#C4956A',
       hairColor: '#3D2010',
@@ -494,7 +494,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['laptop'],
       element: 'lightning',
       auraColor: 'blue',
-      pose: 'hands_pockets',
+      pose: 'idle',
       rarity: 'uncommon',
       skinTone: '#D2A679',
       hairColor: '#1A0A00',
@@ -578,7 +578,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'shadow',
       auraColor: 'violet',
-      pose: 'arms_crossed',
+      pose: 'boxer',
       rarity: 'uncommon',
       skinTone: '#C4956A',
       hairColor: '#1A0800',
@@ -662,7 +662,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['phone'],
       element: 'lightning',
       auraColor: 'blue',
-      pose: 'holding_tablet',
+      pose: 'casual',
       rarity: 'uncommon',
       skinTone: '#F5CDA0',
       hairColor: '#8B4513',
@@ -718,7 +718,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['laptop'],
       element: 'arcane',
       auraColor: 'violet',
-      pose: 'holding_tablet',
+      pose: 'casual',
       rarity: 'rare',
       skinTone: '#F5E6D3',
       hairColor: '#C0C0C0',
@@ -802,7 +802,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['pen'],
       element: 'light',
       auraColor: 'gold',
-      pose: 'holding_clipboard',
+      pose: 'casual',
       rarity: 'uncommon',
       skinTone: '#F5DEB3',
       hairColor: '#DAA520',
@@ -830,7 +830,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['pen'],
       element: 'light',
       auraColor: 'gold',
-      pose: 'holding_clipboard',
+      pose: 'casual',
       rarity: 'uncommon',
       skinTone: '#F5E6D3',
       hairColor: '#8B008B',
@@ -858,7 +858,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['pen'],
       element: 'light',
       auraColor: 'gold',
-      pose: 'confident',
+      pose: 'guard',
       rarity: 'uncommon',
       skinTone: '#F0C8A0',
       hairColor: '#8B4513',
@@ -886,7 +886,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'none',
       auraColor: 'none',
-      pose: 'holding_clipboard',
+      pose: 'casual',
       rarity: 'common',
       skinTone: '#F5D0A0',
       hairColor: '#4A2820',
@@ -914,7 +914,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'light',
       auraColor: 'gold',
-      pose: 'confident',
+      pose: 'guard',
       rarity: 'uncommon',
       skinTone: '#D8A878',
       hairColor: '#2C1810',
@@ -942,7 +942,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'lightning',
       auraColor: 'blue',
-      pose: 'confident',
+      pose: 'guard',
       rarity: 'epic',
       skinTone: '#E8D5C4',
       hairColor: '#D4C0A8',
@@ -970,7 +970,7 @@ export const ALL_ROLES: RoleConfig[] = [
       weapons: ['none'],
       element: 'fire',
       auraColor: 'red',
-      pose: 'confident',
+      pose: 'guard',
       rarity: 'legendary',
       skinTone: '#8B0000',
       hairColor: '#000000',

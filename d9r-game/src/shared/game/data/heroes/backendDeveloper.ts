@@ -6,9 +6,10 @@ export const backendDeveloper: HeroTemplate = {
   title: 'API Knight',
   role: 'Backend',
   rarity: 'Rare',
+  heroClass: 'STR',
   icon: 'API',
   spriteFrame: 1,
-  stats: { hp: 154, atk: 36, def: 22, mag: 14, res: 21, spd: 22 },
+  stats: { hp: 154, atk: 36, def: 22, int: 14, res: 21, spd: 22 },
   skill: {
     id: 'endpoint-strike',
     name: 'Endpoint Strike',

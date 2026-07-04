@@ -11,7 +11,7 @@ import type {
   Skeleton,
   Weapon,
 } from './types';
-import { withArmRaised } from './pose';
+import { withArmRaised, withArmAtAngle, getStanceArmAngle } from './pose';
 
 // ---------------------------------------------------------------------------
 // Geometry helpers
@@ -989,14 +989,18 @@ export function drawAccessories(
         if (armsUp) {
           withArmRaised(ctx, sk, 'left', () => drawWatch(ctx, sk, pal));
         } else {
-          drawWatch(ctx, sk, pal);
+          withArmAtAngle(ctx, sk, 'left', getStanceArmAngle(cfg.pose), () =>
+            drawWatch(ctx, sk, pal)
+          );
         }
         break;
       case 'briefcase':
         if (armsUp) {
           withArmRaised(ctx, sk, 'right', () => drawBriefcase(ctx, sk, pal));
         } else {
-          drawBriefcase(ctx, sk, pal);
+          withArmAtAngle(ctx, sk, 'right', getStanceArmAngle(cfg.pose), () =>
+            drawBriefcase(ctx, sk, pal)
+          );
         }
         break;
       case 'badge':
@@ -1021,7 +1025,9 @@ export function drawAccessories(
         if (armsUp) {
           withArmRaised(ctx, sk, 'right', () => drawRing(ctx, sk, pal));
         } else {
-          drawRing(ctx, sk, pal);
+          withArmAtAngle(ctx, sk, 'right', getStanceArmAngle(cfg.pose), () =>
+            drawRing(ctx, sk, pal)
+          );
         }
         break;
     }
@@ -1929,6 +1935,8 @@ export function drawWeapons(
     const withSide = (draw: () => void): void => {
       if (armsUp && side) {
         withArmRaised(ctx, sk, side, draw);
+      } else if (side) {
+        withArmAtAngle(ctx, sk, side, getStanceArmAngle(cfg.pose), draw);
       } else {
         draw();
       }

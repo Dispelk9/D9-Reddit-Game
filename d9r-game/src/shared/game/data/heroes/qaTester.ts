@@ -6,9 +6,10 @@ export const qaTester: HeroTemplate = {
   title: 'Bug Hunter',
   role: 'QA',
   rarity: 'Rare',
+  heroClass: 'SPD',
   icon: 'QA',
   spriteFrame: 3,
-  stats: { hp: 136, atk: 29, def: 18, mag: 16, res: 18, spd: 35 },
+  stats: { hp: 136, atk: 29, def: 18, int: 16, res: 18, spd: 35 },
   skill: {
     id: 'regression-shot',
     name: 'Regression Shot',

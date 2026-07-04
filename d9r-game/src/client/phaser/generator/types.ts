@@ -118,6 +118,10 @@ export type HeroRarity =
   | 'legendary'
   | 'mythic';
 
+// Combat-ready standing stance — drives arm angle so characters don't all
+// stand identically straight (see pose.ts for the actual angle-per-stance table).
+export type Stance = 'idle' | 'casual' | 'guard' | 'boxer';
+
 export interface CharConfig {
   race: Race;
   gender: Gender;
@@ -133,13 +137,7 @@ export interface CharConfig {
   weapons: Weapon[];
   element: MagicElement;
   auraColor: AuraColor;
-  pose:
-    | 'idle'
-    | 'confident'
-    | 'arms_crossed'
-    | 'hands_pockets'
-    | 'holding_clipboard'
-    | 'holding_tablet';
+  pose: Stance;
   rarity: HeroRarity;
   skinTone: string;
   hairColor: string;

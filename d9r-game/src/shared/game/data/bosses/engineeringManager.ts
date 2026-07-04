@@ -10,7 +10,7 @@ export const engineeringManager: RaidBossTemplate = {
     hp: 760,
     atk: 33,
     def: 20,
-    mag: 32,
+    int: 32,
     res: 21,
     spd: 20,
     countdown: 3,

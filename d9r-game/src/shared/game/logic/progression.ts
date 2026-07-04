@@ -9,6 +9,8 @@ import {
 export { HEROES, STARTER_PARTY };
 import { RAID_NODES } from '../data/raidBosses';
 import type {
+  EquipmentStat,
+  HeroClass,
   HeroRarity,
   HeroProgress,
   HeroTemplate,
@@ -152,11 +154,14 @@ export const getScaledStats = (
 ): StatBlock => {
   const growth = 1 + (Math.max(1, level) - 1) * 0.085;
 
+  // STR-class heroes scale HP harder per level (Dota-style: STR is their HP attribute).
+  const strHpBonus = template.heroClass === 'STR' ? level * 3 : 0;
+
   return {
-    hp: Math.round(template.stats.hp * growth + level * 7),
+    hp: Math.round(template.stats.hp * growth + level * 7 + strHpBonus),
     atk: Math.round(template.stats.atk * growth + level * 1.6),
     def: Math.round(template.stats.def * growth + level * 1.25),
-    mag: Math.round(template.stats.mag * growth + level * 1.6),
+    int: Math.round(template.stats.int * growth + level * 1.6),
     res: Math.round(template.stats.res * growth + level * 1.25),
     spd: Math.round(template.stats.spd * (1 + (level - 1) * 0.025)),
   };
@@ -164,18 +169,22 @@ export const getScaledStats = (
 
 // Returns the aggregate stat bonuses from equipped loot for one hero,
 // respecting each item's primary stat and any extraStats it carries.
-export const getLootStatBonuses = (save: PlayerSave, heroId?: string): Partial<StatBlock> => {
+// Includes the raw 'str' attribute (converted to ATK for STR-class heroes in buildBattleHero).
+export const getLootStatBonuses = (
+  save: PlayerSave,
+  heroId?: string
+): Partial<Record<EquipmentStat, number>> => {
   const items = (() => {
     if (!heroId || !save.equippedLoot) return save.inventory;
     const ids = new Set(save.equippedLoot[heroId] ?? []);
     return ids.size === 0 ? [] : save.inventory.filter((i) => ids.has(i.id));
   })();
 
-  const out: Partial<StatBlock> = {};
+  const out: Partial<Record<EquipmentStat, number>> = {};
   for (const item of items) {
     out[item.stat] = (out[item.stat] ?? 0) + item.bonus;
     if (item.extraStats) {
-      for (const [s, v] of Object.entries(item.extraStats) as [keyof StatBlock, number][]) {
+      for (const [s, v] of Object.entries(item.extraStats) as [EquipmentStat, number][]) {
         out[s] = (out[s] ?? 0) + v;
       }
     }
@@ -183,10 +192,24 @@ export const getLootStatBonuses = (save: PlayerSave, heroId?: string): Partial<S
   return out;
 };
 
-// Legacy scalar helper — kept for callers that only care about atk/mag sum.
+// Legacy scalar helper — kept for callers that only care about atk/int sum.
 export const getLootDamageBonus = (save: PlayerSave, heroId?: string): number => {
   const b = getLootStatBonuses(save, heroId);
-  return (b.atk ?? 0) + (b.mag ?? 0);
+  return (b.atk ?? 0) + (b.int ?? 0);
+};
+
+// Dota-style 'str' attribute conversion, shared by battle setup and the hero panel
+// display so both agree on the numbers: everyone gets a small HP bump from str,
+// but only STR-class heroes convert it into bonus ATK.
+export const getClassAdjustedBonuses = (
+  heroClass: HeroClass,
+  lootBonuses: Partial<Record<EquipmentStat, number>>
+): { atkBonus: number; hpBonus: number } => {
+  const strBonus = lootBonuses.str ?? 0;
+  return {
+    atkBonus: (lootBonuses.atk ?? 0) + (heroClass === 'STR' ? strBonus : 0),
+    hpBonus: (lootBonuses.hp ?? 0) + Math.round(strBonus * 2),
+  };
 };
 
 export const getEquippedHeroId = (save: PlayerSave, itemId: string): string | null => {
@@ -526,13 +549,14 @@ export const getPartyPower = (save: PlayerSave) =>
     const progress = getHeroProgress(save, heroId);
     const stats = getScaledStats(template, progress.level);
     const lb = getLootStatBonuses(save, heroId);
+    const { atkBonus, hpBonus } = getClassAdjustedBonuses(template.heroClass, lb);
 
     return (
       total +
-      (stats.hp  + (lb.hp  ?? 0)) * 0.08 +
-      (stats.atk + (lb.atk ?? 0)) +
+      (stats.hp  + hpBonus) * 0.08 +
+      (stats.atk + atkBonus) +
       (stats.def + (lb.def ?? 0)) +
-      (stats.mag + (lb.mag ?? 0)) +
+      (stats.int + (lb.int ?? 0)) +
       (stats.res + (lb.res ?? 0))
     );
   }, 0);
