@@ -19,6 +19,15 @@ export type StatBlock = {
   spd: number;
 };
 
+export const STAT_LABELS: Record<keyof StatBlock, string> = {
+  hp: 'HP',
+  atk: 'ATK',
+  def: 'DEF',
+  mag: 'MAG',
+  res: 'RES',
+  spd: 'SPD',
+};
+
 export type HeroSkill = {
   id: string;
   name: string;

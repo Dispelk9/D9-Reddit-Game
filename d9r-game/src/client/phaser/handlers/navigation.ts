@@ -38,17 +38,8 @@ import { ENERGY_COST } from '../scenes/GameSceneTypes';
 import { COLORS, FONT, RARITY_COLOR, W, H, PAD } from '../constants';
 import { getEquipmentIcon } from '../builders/heroesLoot';
 import { showBattleTransition } from './transition';
-import type { StatBlock } from '../../../shared/game/types';
+import { STAT_LABELS, type StatBlock } from '../../../shared/game/types';
 export { showBattleTransition };
-
-const STAT_LABELS: Record<keyof StatBlock, string> = {
-  hp: 'HP',
-  atk: 'ATK',
-  def: 'DEF',
-  mag: 'MAG',
-  res: 'RES',
-  spd: 'SPD',
-};
 
 export function handleContinue(scene: GameScene): void {
   if (!scene.profile) {
