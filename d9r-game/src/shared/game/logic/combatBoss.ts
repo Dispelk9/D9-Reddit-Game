@@ -11,6 +11,8 @@ import {
   getMissChance,
   getCritChance,
   getDamage,
+  getLimitGainFromDamage,
+  ULTIMATE_CHARGE,
 } from './combatCalcs';
 import { addStatusEffect, tickBattleEffects } from './combatEffects';
 
@@ -116,6 +118,10 @@ const resolveEliteBossSkill = (
     return {
       ...hero,
       hp: Math.max(0, hero.hp - damage),
+      charge: Math.min(
+        ULTIMATE_CHARGE,
+        hero.charge + getLimitGainFromDamage(damage, hero.maxHp)
+      ),
       statusEffects: addStatusEffect(hero.statusEffects, statusEffect),
     };
   });
@@ -162,7 +168,14 @@ const resolveSingleBossAttack = (state: BattleState): BattleState => {
       const rawAoe = Math.round(Math.max(8, damage - hero.res * 0.25) * (critical ? 1.45 : 1));
       const finalDamage = hero.isDefending ? Math.round(rawAoe / 2) : rawAoe;
       targetHeroIds.push(hero.id);
-      return { ...hero, hp: Math.max(0, hero.hp - finalDamage) };
+      return {
+        ...hero,
+        hp: Math.max(0, hero.hp - finalDamage),
+        charge: Math.min(
+          ULTIMATE_CHARGE,
+          hero.charge + getLimitGainFromDamage(finalDamage, hero.maxHp)
+        ),
+      };
     });
     const status = heroes.every((h) => h.hp <= 0) ? 'lost' : 'active';
     const suffix =
@@ -200,7 +213,16 @@ const resolveSingleBossAttack = (state: BattleState): BattleState => {
   const rawDamage = critical ? Math.round(baseDamage * 1.45) : baseDamage;
   const damage = (!missed && target.isDefending) ? Math.round(rawDamage / 2) : rawDamage;
   const heroes = state.heroes.map((hero) =>
-    hero.id === target.id && !missed ? { ...hero, hp: Math.max(0, hero.hp - damage) } : hero
+    hero.id === target.id && !missed
+      ? {
+          ...hero,
+          hp: Math.max(0, hero.hp - damage),
+          charge: Math.min(
+            ULTIMATE_CHARGE,
+            hero.charge + getLimitGainFromDamage(damage, hero.maxHp)
+          ),
+        }
+      : hero
   );
   const status = heroes.every((h) => h.hp <= 0) ? 'lost' : 'active';
   const attackName = state.boss.attackName ?? 'Attack';

@@ -109,8 +109,9 @@ export function refreshHeroSlots(scene: GameScene): void {
 
     slot.hpText.setAlpha(alpha).setText(`${Math.round(hero.hp)}/${hero.maxHp}`);
     slot.lbText.setAlpha(alpha).setText(`${Math.round(hero.charge)}%`);
+    slot.ipText.setAlpha(alpha).setText(`IP ${Math.round(hero.ip)}/${hero.maxIp}`);
 
-    // HP / LB bar fill — stored directly on the slot
+    // HP / LB / IP bar fill — stored directly on the slot
     const barW = HERO_CELL_W - 4 - HERO_SPRITE_SIZE - 6 - 6;
     slot.hpBarFill.setDisplaySize(
       Math.max(1, Math.round(clamp(hero.hp / hero.maxHp) * barW)),
@@ -118,6 +119,10 @@ export function refreshHeroSlots(scene: GameScene): void {
     );
     slot.lbBarFill.setDisplaySize(
       Math.max(1, Math.round(clamp(hero.charge / 100) * barW)),
+      5
+    );
+    slot.ipBarFill.setDisplaySize(
+      Math.max(1, Math.round(clamp(hero.ip / hero.maxIp) * barW)),
       5
     );
 
@@ -159,10 +164,7 @@ export function refreshButtons(scene: GameScene): void {
     } else {
       slot.sklBg.disableInteractive().setFillStyle(COLORS.btnDisabled);
     }
-    const cooldown = hero.skillCooldown ?? 0;
-    slot.sklText
-      .setText(cooldown > 0 ? `CD${cooldown}` : 'SKL')
-      .setAlpha(skillReady ? 1 : 0.4);
+    slot.sklText.setText('SKL').setAlpha(skillReady ? 1 : 0.4);
 
     // LMT — FF7-style blink when ready
     const ultReady = canAct && canUseUltimate(hero);

@@ -7,6 +7,12 @@ import type {
 
 export const MAX_LOGS = 5;
 export const ULTIMATE_CHARGE = 100;
+export const MAX_IP = 100;
+export const DEFAULT_SKILL_IP_COST = 30;
+export const IP_REGEN_PER_TURN = 10;
+// Limit bar gained when a hero is hit, scaled by damage taken relative to their max HP
+// (a hit for the hero's full HP grants 60% of a bar — a near-death blow should hurt, but earn something back).
+const LIMIT_GAIN_FROM_DAMAGE_SCALE = 60;
 const BASE_MISS_CHANCE = 0.07;
 const MIN_MISS_CHANCE = 0.03;
 const MAX_MISS_CHANCE = 0.35;
@@ -84,4 +90,13 @@ export const getCritChance = (attacker: BattleCombatant, skill: HeroSkill) =>
     MIN_CRIT_CHANCE + attacker.spd * 0.0028 + (skill.critBonus ?? 0),
     MIN_CRIT_CHANCE,
     MAX_CRIT_CHANCE
+  );
+
+export const getSkillIpCost = (skill: HeroSkill) =>
+  skill.ipCost ?? DEFAULT_SKILL_IP_COST;
+
+// Limit/charge gained from taking a hit — harder hits (relative to the hero's own max HP) fill more of the bar.
+export const getLimitGainFromDamage = (damage: number, maxHp: number) =>
+  Math.round(
+    Math.min(1, damage / Math.max(1, maxHp)) * LIMIT_GAIN_FROM_DAMAGE_SCALE
   );

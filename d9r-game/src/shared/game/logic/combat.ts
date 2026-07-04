@@ -5,7 +5,7 @@ import type {
   HeroSkill,
   RaidBoss,
 } from '../types';
-import { addLog, MAX_LOGS as _MAX_LOGS, ULTIMATE_CHARGE } from './combatCalcs';
+import { addLog, MAX_LOGS as _MAX_LOGS, ULTIMATE_CHARGE, IP_REGEN_PER_TURN, getSkillIpCost } from './combatCalcs';
 import { getMissChance, getCritChance, getDamage } from './combatCalcs';
 import { applySkillEffect } from './combatEffects';
 import { advanceHeroAndMaybeBoss, resolveBossTurnPhase } from './combatBoss';
@@ -268,31 +268,36 @@ export const resolveHeroAction = (
     preLog = addLog(preLog, `${actor.name} is ${reason}! Falls back to basic attack.`, 'system');
   }
 
+  const candidateSkill =
+    actor.skillOptions.find((skill) => skill.id === selectedSkill?.id) ?? actor.skill;
+  const canAffordSkill = actor.ip >= getSkillIpCost(candidateSkill);
   const effectiveAction: BattleAction = forcedToAttack
     ? 'attack'
-    : action === 'skill' && actor.skillCooldown > 0
+    : action === 'skill' && !canAffordSkill
       ? 'attack'
       : action;
-  const newCooldown =
-    effectiveAction === 'skill' ? 3 : Math.max(0, actor.skillCooldown - 1);
 
   const skill = getActionSkill(actor, effectiveAction, selectedSkill);
+  const newIp =
+    effectiveAction === 'skill'
+      ? Math.max(0, actor.ip - getSkillIpCost(skill))
+      : Math.min(actor.maxIp, actor.ip + IP_REGEN_PER_TURN);
   const stateWithLog = { ...state, logs: preLog };
   const afterHero =
     skill.kind === 'heal'
       ? resolveHeal(stateWithLog, actor, skill, effectiveAction)
       : resolveHeroStrike(stateWithLog, actor, skill, effectiveAction);
 
-  const afterCooldown = {
+  const afterIp = {
     ...afterHero,
     heroes: afterHero.heroes.map((hero) =>
-      hero.id === actor.id ? { ...hero, skillCooldown: newCooldown } : hero
+      hero.id === actor.id ? { ...hero, ip: newIp } : hero
     ),
   };
 
-  if (afterCooldown.status !== 'active') return afterCooldown;
+  if (afterIp.status !== 'active') return afterIp;
 
-  return advanceHeroAndMaybeBoss(afterCooldown);
+  return advanceHeroAndMaybeBoss(afterIp);
 };
 
 // Single hero acts by index without advancing the turn order — caller decides when boss fires.
@@ -307,13 +312,13 @@ export const resolveSpecificHeroAction = (
   const actor = state.heroes[heroIndex];
   if (!actor || actor.hp <= 0) return state;
 
-  // Defend: not affected by status effects, ticks cooldown
+  // Defend: not affected by status effects, regenerates IP
   if (action === 'defend') {
     return {
       ...state,
       heroes: state.heroes.map((h, idx) =>
         idx === heroIndex
-          ? { ...h, isDefending: true, skillCooldown: Math.max(0, h.skillCooldown - 1) }
+          ? { ...h, isDefending: true, ip: Math.min(h.maxIp, h.ip + IP_REGEN_PER_TURN) }
           : h
       ),
       logs: addLog(state.logs, `${actor.name} takes a defensive stance.`, 'hero'),
@@ -338,16 +343,20 @@ export const resolveSpecificHeroAction = (
     preLog = addLog(preLog, `${actor.name} is ${reason}! Falls back to basic attack.`, 'system');
   }
 
+  const candidateSkill =
+    actor.skillOptions.find((skill) => skill.id === selectedSkill?.id) ?? actor.skill;
+  const canAffordSkill = actor.ip >= getSkillIpCost(candidateSkill);
   const effectiveAction: BattleAction = forcedToAttack
     ? 'attack'
-    : action === 'skill' && actor.skillCooldown > 0
+    : action === 'skill' && !canAffordSkill
       ? 'attack'
       : action;
 
-  const newCooldown =
-    effectiveAction === 'skill' ? 3 : Math.max(0, actor.skillCooldown - 1);
-
   const skill = getActionSkill(actor, effectiveAction, selectedSkill);
+  const newIp =
+    effectiveAction === 'skill'
+      ? Math.max(0, actor.ip - getSkillIpCost(skill))
+      : Math.min(actor.maxIp, actor.ip + IP_REGEN_PER_TURN);
   const stateForHero = { ...state, logs: preLog, activeHeroIndex: heroIndex };
 
   const afterHero =
@@ -358,7 +367,7 @@ export const resolveSpecificHeroAction = (
   return {
     ...afterHero,
     heroes: afterHero.heroes.map((h) =>
-      h.id === actor.id ? { ...h, skillCooldown: newCooldown } : h
+      h.id === actor.id ? { ...h, ip: newIp } : h
     ),
   };
 };
@@ -391,7 +400,7 @@ export const resolvePartyAttack = (state: BattleState): BattleState => {
     current = {
       ...afterHero,
       heroes: afterHero.heroes.map((h) =>
-        h.id === hero.id ? { ...h, skillCooldown: Math.max(0, h.skillCooldown - 1) } : h
+        h.id === hero.id ? { ...h, ip: Math.min(h.maxIp, h.ip + IP_REGEN_PER_TURN) } : h
       ),
     };
   }
@@ -421,4 +430,9 @@ export const canUseUltimate = (hero: BattleHero | null) =>
   hero ? hero.charge >= ULTIMATE_CHARGE && hero.hp > 0 : false;
 
 export const canUseSkill = (hero: BattleHero | null) =>
-  hero ? hero.skillCooldown === 0 && hero.hp > 0 : false;
+  hero
+    ? hero.hp > 0 &&
+      [hero.skill, ...hero.skillOptions].some(
+        (skill) => hero.ip >= getSkillIpCost(skill)
+      )
+    : false;

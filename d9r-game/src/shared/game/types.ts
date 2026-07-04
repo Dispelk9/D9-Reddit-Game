@@ -19,6 +19,15 @@ export type StatBlock = {
   spd: number;
 };
 
+export const STAT_LABELS: Record<keyof StatBlock, string> = {
+  hp: 'HP',
+  atk: 'ATK',
+  def: 'DEF',
+  mag: 'MAG',
+  res: 'RES',
+  spd: 'SPD',
+};
+
 export type HeroSkill = {
   id: string;
   name: string;
@@ -27,6 +36,7 @@ export type HeroSkill = {
   kind: 'strike' | 'spell' | 'heal' | 'rally';
   accuracyBonus?: number;
   critBonus?: number;
+  ipCost?: number; // Insanity Points required to use — defaults to DEFAULT_SKILL_IP_COST
   effect?: {
     target: 'boss' | 'party' | 'self';
     accuracyModifier?: number;
@@ -188,7 +198,8 @@ export type BattleHero = {
   res: number;
   spd: number;
   charge: number;
-  skillCooldown: number;
+  ip: number;
+  maxIp: number;
   isDefending?: boolean;
   skill: HeroSkill;
   skillOptions: HeroSkill[];

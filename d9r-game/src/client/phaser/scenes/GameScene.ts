@@ -172,6 +172,7 @@ export class GameScene extends Phaser.Scene {
   detailRoleLv!: Phaser.GameObjects.Text;
   detailRarityText!: Phaser.GameObjects.Text;
   detailStatValues: Phaser.GameObjects.Text[] = [];
+  detailStatBonusValues: Phaser.GameObjects.Text[] = [];
   detailSkillText!: Phaser.GameObjects.Text;
   detailUltText!: Phaser.GameObjects.Text;
   detailUpgradeBg!: Phaser.GameObjects.Rectangle;
