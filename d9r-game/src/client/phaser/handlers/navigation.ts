@@ -19,6 +19,7 @@ import {
   getHeroProgress,
   getScaledStats,
   getLootStatBonuses,
+  getClassAdjustedBonuses,
   getUpgradeCost,
   sellLoot,
   equipLoot,
@@ -35,10 +36,10 @@ import {
 } from '../../../shared/game/logic/combat';
 import { getSkillIpCost } from '../../../shared/game/logic/combatCalcs';
 import { ENERGY_COST } from '../scenes/GameSceneTypes';
-import { COLORS, FONT, RARITY_COLOR, W, H, PAD } from '../constants';
+import { COLORS, FONT, RARITY_COLOR, CLASS_ICON, W, H, PAD } from '../constants';
 import { getEquipmentIcon } from '../builders/heroesLoot';
 import { showBattleTransition } from './transition';
-import { STAT_LABELS, type StatBlock } from '../../../shared/game/types';
+import { STAT_LABELS, type EquipmentStat } from '../../../shared/game/types';
 export { showBattleTransition };
 
 export function handleContinue(scene: GameScene): void {
@@ -145,7 +146,7 @@ export function showDetail(scene: GameScene, heroId: string): void {
   scene.detailHeroIcon.setDisplaySize(64, 64);
   scene.detailHeroName.setText(hero.name);
   scene.detailRoleLv.setText(
-    `${hero.title} · ${hero.role} · Lv ${progress.level}`
+    `${hero.title} · ${hero.role} · ${CLASS_ICON[hero.heroClass]} ${hero.heroClass} · Lv ${progress.level}`
   );
   const rarity = getEffectiveHeroRarity(scene.profile, hero);
   scene.detailRarityText.setColor(
@@ -157,13 +158,15 @@ export function showDetail(scene: GameScene, heroId: string): void {
   scene.detailRarityText.setText(rarity);
 
   const lootBonuses = getLootStatBonuses(scene.profile, heroId);
-  (['hp', 'atk', 'def', 'mag', 'res', 'spd'] as const).forEach((stat, i) => {
+  const { atkBonus, hpBonus } = getClassAdjustedBonuses(hero.heroClass, lootBonuses);
+  const classAdjustedBonuses = { ...lootBonuses, atk: atkBonus, hp: hpBonus };
+  (['hp', 'atk', 'def', 'int', 'res', 'spd'] as const).forEach((stat, i) => {
     const valText = scene.detailStatValues[i];
     const bonusText = scene.detailStatBonusValues[i];
     if (!valText || !bonusText) return;
 
     valText.setText(String(stats[stat]));
-    const bonus = lootBonuses[stat] ?? 0;
+    const bonus = classAdjustedBonuses[stat] ?? 0;
     if (bonus > 0) {
       bonusText.setText(`+${bonus}`);
       bonusText.setPosition(valText.x + valText.width + 4, valText.y + 3);
@@ -630,7 +633,7 @@ export function showLootDetail(scene: GameScene, itemId: string): void {
   const bonusLevel = item.bonusLevel ?? 0;
   const extraStatsLabel = item.extraStats
     ? Object.entries(item.extraStats)
-        .map(([s, v]) => `${STAT_LABELS[s as keyof StatBlock] ?? s.toUpperCase()} +${v}`)
+        .map(([s, v]) => `${STAT_LABELS[s as EquipmentStat] ?? s.toUpperCase()} +${v}`)
         .join('  ·  ')
     : '';
   objs.push(

@@ -14,18 +14,19 @@ export type StatBlock = {
   hp: number;
   atk: number;
   def: number;
-  mag: number;
+  int: number;
   res: number;
   spd: number;
 };
 
-export const STAT_LABELS: Record<keyof StatBlock, string> = {
+export const STAT_LABELS: Record<EquipmentStat, string> = {
   hp: 'HP',
   atk: 'ATK',
   def: 'DEF',
-  mag: 'MAG',
+  int: 'INT',
   res: 'RES',
   spd: 'SPD',
+  str: 'STR',
 };
 
 export type HeroSkill = {
@@ -90,12 +91,17 @@ export type BattleStatusEffect = {
   duration: number;
 };
 
+// Dota-style primary attribute — governs which class-specific bonuses a hero gets
+// from leveling and gear (see getScaledStats/buildBattleHero in progression/battleSetup).
+export type HeroClass = 'STR' | 'INT' | 'SPD';
+
 export type HeroTemplate = {
   id: string;
   name: string;
   title: string;
   role: HeroRole;
   rarity: HeroRarity;
+  heroClass: HeroClass;
   icon: string;
   spriteFrame: number;
   stats: StatBlock;
@@ -113,15 +119,20 @@ export type HeroProgress = {
   starLevel?: number; // 0–10, unlocked after max rarity via gem upgrades
 };
 
+// 'str' is a Dota-style raw attribute, not a StatBlock battle stat — it only takes
+// effect via class-specific conversion (STR-class heroes: +1 atk per point; see
+// buildBattleHero in battleSetup.ts).
+export type EquipmentStat = keyof StatBlock | 'str';
+
 export type EquipmentItem = {
   id: string;
   name: string;
   slot: EquipmentSlot;
   rarity: HeroRarity;
-  stat: keyof StatBlock;
+  stat: EquipmentStat;
   bonus: number;
   bonusLevel?: number;   // 0–10 token upgrades applied
-  extraStats?: Partial<StatBlock>; // secondary/tertiary stat bonuses (Rare+)
+  extraStats?: Partial<Record<EquipmentStat, number>>; // secondary/tertiary stat bonuses (Rare+)
 };
 
 export type PlayerSave = {
@@ -194,12 +205,13 @@ export type BattleHero = {
   hp: number;
   atk: number;
   def: number;
-  mag: number;
+  int: number;
   res: number;
   spd: number;
   charge: number;
   ip: number;
   maxIp: number;
+  heroClass: HeroClass;
   isDefending?: boolean;
   skill: HeroSkill;
   skillOptions: HeroSkill[];
@@ -218,7 +230,7 @@ export type RaidBoss = {
   hp: number;
   atk: number;
   def: number;
-  mag: number;
+  int: number;
   res: number;
   spd: number;
   countdown: number;

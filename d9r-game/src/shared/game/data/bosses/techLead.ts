@@ -10,7 +10,7 @@ export const techLead: RaidBossTemplate = {
     hp: 650,
     atk: 29,
     def: 17,
-    mag: 29,
+    int: 29,
     res: 18,
     spd: 20,
     countdown: 4,

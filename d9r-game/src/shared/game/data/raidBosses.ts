@@ -155,7 +155,7 @@ export const RAID_BOSS_TEMPLATE = {
   hp: 520,
   atk: 26,
   def: 14,
-  mag: 22,
+  int: 22,
   res: 14,
   spd: 18,
   countdown: 4,

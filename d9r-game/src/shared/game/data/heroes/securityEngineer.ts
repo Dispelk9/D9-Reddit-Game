@@ -6,9 +6,10 @@ export const securityEngineer: HeroTemplate = {
   title: 'Incident Guardian',
   role: 'Security',
   rarity: 'Epic',
+  heroClass: 'STR',
   icon: 'SEC',
   spriteFrame: 4,
-  stats: { hp: 190, atk: 23, def: 33, mag: 14, res: 29, spd: 15 },
+  stats: { hp: 190, atk: 23, def: 33, int: 14, res: 29, spd: 15 },
   skill: {
     id: 'firewall-bash',
     name: 'Firewall Bash',

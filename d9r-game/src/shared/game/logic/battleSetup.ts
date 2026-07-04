@@ -13,6 +13,7 @@ import {
   RAID_BOSSES,
 } from '../data/raidBosses';
 import {
+  getClassAdjustedBonuses,
   getHeroProgress,
   getLootStatBonuses,
   getPartyPower,
@@ -42,7 +43,14 @@ const buildBattleHero = (
   const stats = getScaledStats(template, progress.level);
   const lb = getLootStatBonuses(save, heroId);
   const skillOptions = getHeroSkillChoicesForLevel(template, progress.level);
-  const maxHp = stats.hp + (lb.hp ?? 0);
+
+  const { atkBonus, hpBonus } = getClassAdjustedBonuses(template.heroClass, lb);
+  const maxHp = stats.hp + hpBonus;
+  const atk = stats.atk + atkBonus;
+  const int = stats.int + (lb.int ?? 0);
+  // INT-class heroes convert their intellect into a much larger IP (Insanity Point) pool.
+  const maxIp =
+    MAX_IP + Math.round(int * (template.heroClass === 'INT' ? 0.6 : 0.2));
 
   return {
     id: template.id,
@@ -55,14 +63,15 @@ const buildBattleHero = (
     level: progress.level,
     maxHp,
     hp: maxHp,
-    atk: stats.atk + (lb.atk ?? 0),
+    atk,
     def: stats.def + (lb.def ?? 0),
-    mag: stats.mag + (lb.mag ?? 0),
+    int,
     res: stats.res + (lb.res ?? 0),
     spd: stats.spd + (lb.spd ?? 0),
     charge: 0,
-    ip: MAX_IP,
-    maxIp: MAX_IP,
+    ip: maxIp,
+    maxIp,
+    heroClass: template.heroClass,
     skill: skillOptions[0] ?? getHeroSkillForLevel(template, progress.level),
     skillOptions,
     ultimate: template.ultimate,
@@ -98,7 +107,7 @@ const makeSingleBoss = (
     hp: maxHp,
     atk: Math.round(template.stats.atk * 3),
     def: Math.round(template.stats.def * 1.2),
-    mag: Math.round(template.stats.mag * 3),
+    int: Math.round(template.stats.int * 3),
     res: Math.round(template.stats.res * 1.2),
     spd: template.stats.spd,
     countdown: template.stats.countdown,
@@ -196,7 +205,7 @@ const createRaidBoss = (
       hp: maxHp,
       atk: Math.round(bossTemplate.stats.atk * levelMultiplier),
       def: Math.round(bossTemplate.stats.def * (1 + (raidLevel - 1) * 0.08)),
-      mag: Math.round(bossTemplate.stats.mag * levelMultiplier),
+      int: Math.round(bossTemplate.stats.int * levelMultiplier),
       res: Math.round(bossTemplate.stats.res * (1 + (raidLevel - 1) * 0.08)),
       spd: bossTemplate.stats.spd,
       countdown: bossTemplate.stats.countdown,

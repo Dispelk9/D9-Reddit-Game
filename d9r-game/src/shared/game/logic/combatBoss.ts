@@ -155,7 +155,7 @@ const resolveSingleBossAttack = (state: BattleState): BattleState => {
       return resolveEliteBossSkill(state, skill);
     }
 
-    const damage = Math.max(12, Math.round(state.boss.mag * 0.78));
+    const damage = Math.max(12, Math.round(state.boss.int * 0.78));
     let misses = 0;
     let crits = 0;
     const targetHeroIds: string[] = [];

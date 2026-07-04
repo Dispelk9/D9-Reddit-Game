@@ -6,9 +6,10 @@ export const devopsEngineer: HeroTemplate = {
   title: 'Pipeline Warden',
   role: 'DevOps',
   rarity: 'Epic',
+  heroClass: 'SPD',
   icon: 'CI',
   spriteFrame: 2,
-  stats: { hp: 146, atk: 18, def: 23, mag: 28, res: 33, spd: 25 },
+  stats: { hp: 146, atk: 18, def: 23, int: 28, res: 33, spd: 25 },
   skill: {
     id: 'pipeline-shield',
     name: 'Pipeline Shield',

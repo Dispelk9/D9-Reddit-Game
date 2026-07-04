@@ -69,3 +69,16 @@ export const RARITY_COLOR: Record<string, number> = {
   Legendary: COLORS.rarityLegendary,
   Mythic: COLORS.rarityMythic,
 };
+
+// Dota-style primary attribute — shown as a small badge on hero cards.
+export const CLASS_ICON: Record<'STR' | 'INT' | 'SPD', string> = {
+  STR: '💪',
+  INT: '🧠',
+  SPD: '⚡',
+};
+
+export const CLASS_COLOR: Record<'STR' | 'INT' | 'SPD', number> = {
+  STR: 0xdc2626,
+  INT: 0x2563eb,
+  SPD: 0x16a34a,
+};

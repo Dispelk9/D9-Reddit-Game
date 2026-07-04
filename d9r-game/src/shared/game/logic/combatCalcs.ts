@@ -1,8 +1,8 @@
 import type {
-  BattleHero,
   BattleLogEntry,
+  BattleStatusEffect,
+  HeroClass,
   HeroSkill,
-  RaidBoss,
 } from '../types';
 
 export const MAX_LOGS = 5;
@@ -19,7 +19,11 @@ const MAX_MISS_CHANCE = 0.35;
 const MIN_CRIT_CHANCE = 0.04;
 const MAX_CRIT_CHANCE = 0.3;
 
-export type BattleCombatant = Pick<BattleHero | RaidBoss, 'spd' | 'statusEffects'>;
+export type BattleCombatant = {
+  spd: number;
+  statusEffects: BattleStatusEffect[];
+  heroClass?: HeroClass; // present for heroes, absent for bosses
+};
 
 export const createLogEntry = (
   message: string,
@@ -85,12 +89,22 @@ export const getMissChance = (
   );
 };
 
-export const getCritChance = (attacker: BattleCombatant, skill: HeroSkill) =>
-  clamp(
-    MIN_CRIT_CHANCE + attacker.spd * 0.0028 + (skill.critBonus ?? 0),
+// SPD-class heroes turn speed into crit far more efficiently (Dota-style primary attribute).
+const SPD_CLASS_CRIT_COEFFICIENT = 0.0056;
+const BASE_CRIT_COEFFICIENT = 0.0028;
+
+export const getCritChance = (attacker: BattleCombatant, skill: HeroSkill) => {
+  const spdCoefficient =
+    attacker.heroClass === 'SPD'
+      ? SPD_CLASS_CRIT_COEFFICIENT
+      : BASE_CRIT_COEFFICIENT;
+
+  return clamp(
+    MIN_CRIT_CHANCE + attacker.spd * spdCoefficient + (skill.critBonus ?? 0),
     MIN_CRIT_CHANCE,
     MAX_CRIT_CHANCE
   );
+};
 
 export const getSkillIpCost = (skill: HeroSkill) =>
   skill.ipCost ?? DEFAULT_SKILL_IP_COST;

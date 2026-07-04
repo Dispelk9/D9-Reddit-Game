@@ -10,7 +10,7 @@ export const cco: RaidBossTemplate = {
     hp: 1080,
     atk: 42,
     def: 27,
-    mag: 42,
+    int: 42,
     res: 27,
     spd: 24,
     countdown: 3,

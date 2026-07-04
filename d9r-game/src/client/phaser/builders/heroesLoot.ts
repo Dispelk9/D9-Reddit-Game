@@ -1,5 +1,5 @@
 import type { GameScene } from '../scenes/GameScene';
-import { COLORS, FONT, H, W, PAD, RARITY_COLOR } from '../constants';
+import { COLORS, FONT, H, W, PAD, RARITY_COLOR, CLASS_ICON, CLASS_COLOR } from '../constants';
 import { HEROES } from '../../../shared/game/data/heroes';
 import type { HeroTemplate } from '../../../shared/game/types';
 import { GAME_Y, FALLBACK_HERO_ID } from '../scenes/GameSceneTypes';
@@ -50,6 +50,21 @@ export function buildHeroCard(
     .setDisplaySize(spriteSize, spriteSize)
     .setOrigin(0.5);
   scene.setHeroPose(iconT, hero.id, 'idle');
+
+  // Class badge (STR/INT/SPD) — corner overlay on the hero sprite
+  const badgeCX = cx + spriteSize / 2 - 8;
+  const badgeCY = cy - spriteSize / 2 + 8;
+  const classBadgeBg = scene.add.graphics();
+  classBadgeBg.fillStyle(CLASS_COLOR[hero.heroClass], 1);
+  classBadgeBg.fillCircle(badgeCX, badgeCY, 11);
+  classBadgeBg.lineStyle(1.5, COLORS.white, 1);
+  classBadgeBg.strokeCircle(badgeCX, badgeCY, 11);
+  const classBadgeText = scene.add
+    .text(badgeCX, badgeCY, CLASS_ICON[hero.heroClass], {
+      fontSize: '12px',
+      fontFamily: FONT.emoji,
+    })
+    .setOrigin(0.5);
 
   const nameText = scene.add
     .text(textX, y + 10, hero.name, {
@@ -142,6 +157,8 @@ export function buildHeroCard(
     cardBg,
     hitArea,
     iconT,
+    classBadgeBg,
+    classBadgeText,
     nameText,
     levelText,
     rarityText,
@@ -242,7 +259,7 @@ export function buildDetailSheet(scene: GameScene): void {
   objs.push(scene.detailRarityText);
 
   // Stats grid (3 col × 2 row)
-  const statLabels = ['HP', 'ATK', 'DEF', 'MAG', 'RES', 'SPD'];
+  const statLabels = ['HP', 'ATK', 'DEF', 'INT', 'RES', 'SPD'];
   const statTileW = (W - PAD * 4) / 3;
   const statTileH = 36;
   const statsY = sheetY + 72;
@@ -386,6 +403,8 @@ export const EQUIPMENT_ICONS: Record<string, string> = {
   'noise-canceling-hoodie': '🧥',
   'lucky-deploy-pen':       '✒️',
   'root-access-yubikey':    '🔑',
+  'gym-membership-card':    '💪',
+  'treadmill-desk':         '🏃',
 };
 
 export function getEquipmentIcon(itemId: string): string {

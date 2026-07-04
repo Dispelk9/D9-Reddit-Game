@@ -103,7 +103,7 @@ export const HeroDetailSheet = ({
         <StatTile label="HP" value={stats.hp} />
         <StatTile label="ATK" value={stats.atk} />
         <StatTile label="DEF" value={stats.def} />
-        <StatTile label="MAG" value={stats.mag} />
+        <StatTile label="INT" value={stats.int} />
         <StatTile label="RES" value={stats.res} />
         <StatTile label="SPD" value={stats.spd} />
       </div>

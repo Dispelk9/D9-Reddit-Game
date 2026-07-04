@@ -6,9 +6,10 @@ export const dataEngineer: HeroTemplate = {
   title: 'Warehouse Medic',
   role: 'Data',
   rarity: 'Legendary',
+  heroClass: 'INT',
   icon: 'DB',
   spriteFrame: 5,
-  stats: { hp: 128, atk: 11, def: 15, mag: 35, res: 35, spd: 20 },
+  stats: { hp: 128, atk: 11, def: 15, int: 35, res: 35, spd: 20 },
   skill: {
     id: 'etl-mend',
     name: 'ETL Mend',

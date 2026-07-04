@@ -66,7 +66,7 @@ const resolveHeal = (
   skill: HeroSkill,
   action: BattleAction
 ) => {
-  const healAmount = Math.round((actor.mag + actor.res * 0.35) * skill.power);
+  const healAmount = Math.round((actor.int + actor.res * 0.35) * skill.power);
   const chargedActor = chargeHero(actor, action === 'attack' ? 20 : 32, action);
 
   if (action === 'ultimate') {
@@ -159,7 +159,7 @@ const resolveHeroStrike = (
     .reduce((m, e) => m * (e.atkModifier ?? 1), 1);
   const attackStat =
     (isSpell
-      ? actor.mag + supportBoost
+      ? actor.int + supportBoost
       : actor.atk + speedBoost + guardBoost + supportBoost) * berserkMult;
   const bossDefMult = state.boss.statusEffects
     .filter((e) => e.effectType === 'fortify')

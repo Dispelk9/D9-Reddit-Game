@@ -10,7 +10,7 @@ export const productOwner: RaidBossTemplate = {
     hp: 480,
     atk: 22,
     def: 12,
-    mag: 24,
+    int: 24,
     res: 13,
     spd: 17,
     countdown: 4,

@@ -65,7 +65,7 @@ export const ActiveHeroStats = ({ hero }: { hero: BattleHero | null }) => {
         <StatTile label="HP" value="-" />
         <StatTile label="ATK" value="-" />
         <StatTile label="DEF" value="-" />
-        <StatTile label="MAG" value="-" />
+        <StatTile label="INT" value="-" />
         <StatTile label="RES" value="-" />
         <StatTile label="SPD" value="-" />
       </div>
@@ -77,7 +77,7 @@ export const ActiveHeroStats = ({ hero }: { hero: BattleHero | null }) => {
       <StatTile label="HP" value={`${Math.round(hero.hp)}/${hero.maxHp}`} />
       <StatTile label="ATK" value={hero.atk} />
       <StatTile label="DEF" value={hero.def} />
-      <StatTile label="MAG" value={hero.mag} />
+      <StatTile label="INT" value={hero.int} />
       <StatTile label="RES" value={hero.res} />
       <StatTile label="SPD" value={hero.spd} />
     </div>

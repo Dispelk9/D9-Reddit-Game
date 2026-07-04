@@ -12,7 +12,7 @@
  */
 
 import { Race, Gender, Body, CharConfig, Skeleton, CharPalette } from './types';
-import { withArmRaised } from './pose';
+import { withArmRaised, withArmAtAngle, getStanceArmAngle } from './pose';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Layout constants
@@ -582,10 +582,11 @@ export function drawBodyBase(
       ctx.restore();
     };
 
+    const handSide = side === -1 ? 'left' : 'right';
     if (armsUp) {
-      withArmRaised(ctx, sk, side === -1 ? 'left' : 'right', drawHand);
+      withArmRaised(ctx, sk, handSide, drawHand);
     } else {
-      drawHand();
+      withArmAtAngle(ctx, sk, handSide, getStanceArmAngle(cfg.pose), drawHand);
     }
   }
 }
