@@ -26,6 +26,7 @@ import {
   getEquippedHeroId,
 } from '../../../shared/game/logic/progression';
 import { fmt, fmtCompact, ENERGY_COST } from '../scenes/GameSceneTypes';
+import { getStatLabel } from '../../../shared/game/types';
 
 export function refreshHeader(scene: GameScene): void {
   if (!scene.profile) return;
@@ -330,7 +331,7 @@ export function refreshResultOverlay(scene: GameScene): void {
           })
           .setOrigin(0, 0);
         const dmgT = scene.add
-          .text(W - PAD * 6, itemY + 14, `DMG +${item.bonus}`, {
+          .text(W - PAD * 6, itemY + 14, `${getStatLabel(item.stat)} +${item.bonus}`, {
             fontSize: '10px',
             fontStyle: 'bold',
             fontFamily: FONT.sans,

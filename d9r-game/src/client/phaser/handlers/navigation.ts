@@ -36,6 +36,7 @@ import { ENERGY_COST } from '../scenes/GameSceneTypes';
 import { COLORS, FONT, RARITY_COLOR, W, H, PAD } from '../constants';
 import { getEquipmentIcon } from '../builders/heroesLoot';
 import { showBattleTransition } from './transition';
+import { getStatLabel } from '../../../shared/game/types';
 export { showBattleTransition };
 
 export function handleContinue(scene: GameScene): void {
@@ -595,17 +596,7 @@ export function showLootDetail(scene: GameScene, itemId: string): void {
     (RARITY_COLOR[item.rarity] ?? COLORS.rarityCommon)
       .toString(16)
       .padStart(6, '0');
-  const statLabel =
-    (
-      {
-        hp: 'HP',
-        atk: 'ATK',
-        def: 'DEF',
-        mag: 'MAG',
-        res: 'RES',
-        spd: 'SPD',
-      } as Record<string, string>
-    )[item.stat] ?? item.stat.toUpperCase();
+  const statLabel = getStatLabel(item.stat);
   objs.push(
     scene.add
       .text(
@@ -627,7 +618,7 @@ export function showLootDetail(scene: GameScene, itemId: string): void {
       .text(
         textX,
         sheetY + 50,
-        `DMG +${item.bonus}  ·  Tier ${bonusLevel}/${LOOT_BONUS_LEVEL_MAX}`,
+        `${statLabel} +${item.bonus}  ·  Tier ${bonusLevel}/${LOOT_BONUS_LEVEL_MAX}`,
         {
           fontSize: '11px',
           fontStyle: 'bold',
