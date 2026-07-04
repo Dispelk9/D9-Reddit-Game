@@ -144,8 +144,15 @@ vite.config.ts.timestamp-*
 
 # Local AI/tooling workspace files
 .agents/
-.codex/
-.claude/
+.codex/*
+!.codex/AGENT.md
+.claude/*
+!.claude/CLAUDE.md
+!.claude/agents/
+!.claude/hooks/
+!.claude/rules/
+!.claude/skills/
+!.claude/settings.json
 .cursor/
 
 # Editor and OS files
