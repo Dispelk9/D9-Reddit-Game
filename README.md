@@ -37,6 +37,36 @@ See [d9r-game/README.md](d9r-game/README.md) for the full developer reference: c
 
 ## Changelog
 
+### 2026-07-02 — Procedural corporate-fantasy character generator
+
+- Replaced every hero and boss PNG with a fully procedural Canvas 2D generator (`client/phaser/generator/`, ~8,900 lines across 13 modules: races, hairstyles, faces, suits, accessories, magic-element effects, rarity shine). `generateAllCorporateSprites(scene)` builds all hero/boss/mini-boss textures at 512×512 in one pass during `PreloadScene`.
+- Removed the 15 static hero/boss sprite PNGs from `public/assets/sprites/` (no longer loaded).
+- Fixed heal skills always playing their effect at the boss position instead of the healed hero's slot; healed hero icons now flash green.
+
+### 2026-07-01 — Battle transition polish, defeat timing, title screen version
+
+- Simplified the battle transition to floor label + hero row + loading bar (dropped the hard-to-read node name, boss preview, and vs/divider row).
+- Fixed the defeat modal appearing while the boss was still mid-attack-animation on a loss; it now waits for all attack cues to settle.
+- Title screen now shows a live `v{package.json version}` label (top-left), injected at build time via `__APP_VERSION__` (Vite `define`) so it auto-updates on every `devvit upload --bump patch`.
+
+### 2026-06-30 — HP carry-over, per-stat loot rarity bonuses
+
+- Heroes now carry their exact HP (clamped to max) from one boss into the next on multi-encounter nodes, instead of resetting to full; dead heroes stay dead.
+- Loot drops gained `extraStats`: rarity gates how many stats an item boosts (Common 1 · Rare 2 · Epic 3 · Legendary 4 · Mythic 5), rarity-weighted on drop.
+
+### 2026-06-29 — TypeScript cleanup, ship-it community buff
+
+- Fixed 38 TypeScript errors (stale unused imports, Phaser 3.90 API changes, strict-index-access defaults).
+- Added a "ship it" community buff: commenting exactly `ship it` on the game post broadcasts +200 gold to all players on their next load (mirrors the existing `agile` → +10 energy buff).
+- Fixed 3 post-review bugs: a `game.tsx` destructuring bug that corrupted game state on load, boost increments silently lost during the localSave/serverSave timestamp merge, and a stale `updatedAt` that caused the comment-gold award to be discarded.
+
+### 2026-06-25 — Runner-style map, multi-boss floor 7, loot sell/equip
+
+- Replaced the building-facade map with a horizontal side-scroller: the party's lead hero runs along a track, boss floors are obstacle blocks (green = cleared, orange = current, dark = locked). An intermediate horizontal swipe-carousel design was tried and replaced the same day — **do not revert to either the carousel or the building-facade map.**
+- Added hidden **floor 7 — Executive Suite**: two encounters, each against 3 independent bosses at once, each with its own HP bar and attack sequence; tap a boss slot to target it.
+- Added loot **sell** (convert to gold by rarity) and **equip** (up to 3 items per hero, equipped-only items count toward damage bonus).
+- Removed the post-battle energy refund so a full 10 energy is spent per raid; randomised the deploy button label; showed item rarity on loot rows.
+
 ### 2026-06-24 — Codebase refactor: modular file structure
 
 All source files are now under 500 lines. The three large monolithic files were split into focused modules:

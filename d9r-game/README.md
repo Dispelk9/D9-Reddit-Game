@@ -37,23 +37,32 @@ d9r-game/
 ├── public/
 │   └── assets/
 │       ├── backgrounds/
-│       │   └── Battle-background-hazy-hills-files/PNG/
-│       │       ├── battle-background-sunny-hillsx4.png   Battle stage BG
-│       │       └── HUD.png                               Action bar overlay
+│       │   ├── Battle-background-hazy-hills-files/PNG/
+│       │   │   ├── battle-background-sunny-hillsx4.png   Fallback battle stage BG
+│       │   │   └── HUD.png                               Action bar overlay
+│       │   └── offices/offices.png   3×2 spritesheet (512×512/frame) — per-floor backdrops
 │       ├── effects/
-│       │   └── Damage_effect.png   4×4 spritesheet: row 0=Fire, 1=Thunder,
-│       │                           2=Blizzard, 3=Slash/Hit (384×256 per frame)
-│       └── sprites/
-│           ├── Snoo_heroes_left.png    6-frame sheet used in raid hero slots
-│           ├── Snoo_heroes_center.png  6-frame sheet used in heroes tab cards
-│           └── bosses/                 10 individual boss PNGs (World01 + World04)
+│       │   ├── Attack_Effect/            3 alternates + Classic, 30 frames each — hero/boss strikes
+│       │   ├── CosmicTimeMagicEffect/    25 frames — hero skill casts
+│       │   ├── Fireball_Effect_2/        24 frames — fire skill
+│       │   ├── LightEffects/             25 frames — light skill + boss strike
+│       │   └── Water_Effect/             5 sub-folders × 5 frames — water skill
+│       │       (all loaded as flip-book sequences by scenes/BootScene.ts; no static hero/boss
+│       │        sprite PNGs remain — that art is generated procedurally, see generator/ below)
+│       └── screens/
+│           ├── title_screen.png
+│           └── title_screen_fast.webp   Lightweight title preview shown while PreloadScene loads
 │
 └── src/
     ├── client/
-    │   ├── game.ts               Phaser entry point (Scale.FIT 430×760, mounts Boot → Game)
+    │   ├── game.ts               Phaser entry point (Scale.FIT 430×760, mounts Boot → Preload → Game)
     │   ├── game.html             Game iframe shell
     │   ├── game.tsx              React game UI (App component, view shell, handlers)
     │   ├── splash.tsx            Reddit feed card (React only, no Phaser)
+    │   ├── index.css
+    │   ├── global.ts             `declare module '*.css'`
+    │   ├── module.d.ts           `*.png`/`*.jpg` module declarations + `__APP_VERSION__`
+    │   │                         (injected at build time from package.json, see vite.config.ts)
     │   ├── components/
     │   │   ├── uiComponents.tsx  StatTile, CurrencyTile, shared helpers + FloatEvent type
     │   │   ├── battleComponents.tsx  HeroSprite, BossSprite, ActiveHeroStats
@@ -63,28 +72,47 @@ d9r-game/
     │   └── phaser/
     │       ├── constants.ts      Layout constants (W, H, PAD), colour palette,
     │       │                     COLORS, FONT, ROLE_COLOR, RARITY_COLOR
-    │       ├── heroSpriteGen.ts  Canvas-based hero pixel-art sprite generation
-    │       ├── miniBossSpriteGen.ts  Canvas-based mini-boss sprite generation
+    │       ├── generator/        Procedural corporate-fantasy character generator (Canvas 2D,
+    │       │   │                 ~9K lines across 13 modules) — replaced all hero/boss PNGs
+    │       │   ├── index.ts          Public API: generateAllCorporateSprites(scene) builds every
+    │       │   │                     hero/boss/mini-boss texture (512×512, LINEAR-filtered) in one pass
+    │       │   ├── factory.ts        createRole(), drawCharacter(), createCharCanvas() — draw-order compositor
+    │       │   ├── roles.ts          31 role configs mapping sprite keys → race/gender/body/outfit
+    │       │   ├── types.ts          CharConfig, Skeleton, CharPalette, RoleConfig
+    │       │   ├── rand.ts           Mulberry32 seeded RNG for deterministic generation
+    │       │   ├── colors.ts         Skin/hair/eye palettes, per-role suit colour maps
+    │       │   ├── body.ts           Skeleton builder + race/gender/body-type shapes
+    │       │   ├── hair.ts           20 hairstyles (back + front layers)
+    │       │   ├── face.ts           10 eye styles, 10 brow styles, nose/mouth/facial hair
+    │       │   ├── ears.ts           Human/Elf/Dwarf ears + 5 horn variants (Devil race)
+    │       │   ├── suits.ts          5 suit variants (formal/executive/security/engineering/tactical)
+    │       │   ├── accessories.ts    12 accessories + 4 weapons
+    │       │   └── effects.ts        6 magic elements, aura glow, rarity shine (common → legendary)
+    │       ├── heroSpriteGen.ts, miniBossSpriteGen.ts, heroes/*.ts
+    │       │                     Legacy hand-drawn pixel-art canvas generator, superseded by
+    │       │                     generator/ above — no longer wired into any scene, kept for reference
     │       ├── scenes/
-    │       │   ├── BootScene.ts       Asset preloader — Snoo sheets, boss sprites,
-    │       │   │                      battle BG, HUD, damage effects spritesheet
-    │       │   ├── PreloadScene.ts    Canvas sprite generation + scene handoff to Game
+    │       │   ├── BootScene.ts       Splash + title-preview loader; also defines EFFECT_ASSETS,
+    │       │   │                      SEQ_ASSETS, and EFFECT_SEQUENCES (flip-book frame lists)
+    │       │   │                      consumed by handlers/animations.ts
+    │       │   ├── PreloadScene.ts    Loads battle backgrounds + effect sequences, calls
+    │       │   │                      generateAllCorporateSprites(this), hands off to Game
     │       │   ├── GameScene.ts       Core scene: create(), update(), setView(),
     │       │   │                      refreshAll(), showNotification(), thin method stubs
     │       │   └── GameSceneTypes.ts  All local types (View, HeroSlotRef, MapNodeRef…)
     │       │                          and layout constants (STAGE_W, BOSS_AREA_W…)
     │       ├── builders/              UI construction — called once in create()
-    │       │   ├── mapView.ts         buildTitleView, buildMapView
+    │       │   ├── mapView.ts         buildTitleView, buildMapView (runner-style side-scroller),
+    │       │   │                      drawMapPath, getMapNodePositions
     │       │   ├── partyHelpView.ts   buildPartyView, buildHelpView
     │       │   ├── headerSettings.ts  buildHeader, buildSettingsPanel,
     │       │   │                      toggleSettingsPanel, refreshDailyAction
-    │       │   ├── raidBattle.ts      buildRaidView, buildBattleField, buildBossInfoBar,
-    │       │   │                      buildBossSprite, buildHeroSlotsUI,
-    │       │   │                      buildActionButtons, buildBattleLog
+    │       │   ├── raidBattle.ts      buildRaidView, buildBattleField, buildBossInfoBar, buildBossSprite,
+    │       │   │                      buildSideBossSprites (multi-boss floor 7), buildHeroGrid, buildBattleLog
     │       │   ├── overlays.ts        buildResultOverlay, buildSkillChoiceOverlay,
     │       │   │                      buildNewGameConfirmOverlay
-    │       │   └── heroesLoot.ts      buildHeroesView, buildHeroCard,
-    │       │                          buildDetailSheet, buildLootView
+    │       │   └── heroesLoot.ts      buildHeroesView, buildHeroCard, buildDetailSheet, buildLootView,
+    │       │                          EQUIPMENT_ICONS / getEquipmentIcon
     │       ├── refresh/               State-to-UI sync — called on data change
     │       │   ├── battle.ts          refreshBoss, refreshHeroSlots,
     │       │   │                      refreshButtons, refreshBattleLog
@@ -92,25 +120,27 @@ d9r-game/
     │       │                          refreshRaid, refreshRaidPanel, refreshResultOverlay,
     │       │                          refreshHeroes, refreshLoot
     │       └── handlers/              User action + scene-transition logic
-    │           ├── actions.ts         handleAction, getNewBossAttackCues,
+    │           ├── actions.ts         handleAction, handleHeroAction, getNewBossAttackCues,
     │           │                      playBossAttackCues
     │           ├── animations.ts      showBossAttackBanner, showHeroSkillBanner,
-    │           │                      animateBossDefeat, spawnEffectSprite,
+    │           │                      animateBossDefeat, spawnEffectSprite, spawnEffectSequence,
     │           │                      spawnFloat, animateActiveHeroAction
-    │           ├── navigation.ts      handleContinue, confirmNewGame, openPartySelect,
-    │           │                      toggleSelectedPartyHero, showDetail, hideDetail,
-    │           │                      openSkillChoice, chooseSkill, handleStartRaid
-    │           └── transition.ts      showBattleTransition (loading overlay + tween chain)
+    │           ├── navigation.ts      handleContinue, confirmNewGame, openPartySelect, showDetail,
+    │           │                      openSkillChoice, handleStartRaid, handleSellLoot,
+    │           │                      handleEquipLoot, moveMapSelection, showLootDetail
+    │           └── transition.ts      showBattleTransition (heroes + loading bar overlay)
     │
     ├── server/
     │   ├── index.ts              Devvit app entry + Hono router
+    │   ├── core/post.ts          createPost() — submits the custom game post via reddit.submitCustomPost
     │   └── routes/
-    │       ├── api.ts            /api/keeper — Redis save/load endpoint
+    │       ├── api.ts            /api/keeper, /api/raid — Redis save/load + community raid endpoints
     │       ├── menu.ts           Reddit moderator menu actions
     │       ├── forms.ts          Devvit form handlers
-    │       └── triggers.ts       Devvit event triggers
+    │       └── triggers.ts       Devvit event triggers (on-comment-submit: gold, "agile", "ship it")
     │
     └── shared/
+        ├── api.ts                Request/response types shared by client + server (Keeper + Raid)
         └── game/
             ├── types.ts          All TypeScript types:
             │                     PlayerSave, BattleHero, RaidBoss, HeroSkill,
@@ -118,11 +148,13 @@ d9r-game/
             │                     BossSpecialEffectType, BossSpecialSkill
             ├── validators.ts     Save-data schema validation (called on load)
             ├── data/
-            │   ├── heroes.ts     6 hero templates — stats, role, rarity, spriteFrame,
-            │   │                 base skill, skillUnlocks[], ultimate
-            │   ├── raidBosses.ts Boss rotation (getBossAppearance), BOSS_SPRITE_MAP,
-            │   │                 RAID_BOSS_TEMPLATE, isEliteBoss(), getEliteSkill(),
-            │   │                 elite skill pool (5 rotating debuff skills)
+            │   ├── heroes.ts     HEROES[] + STARTER_PARTY — assembles the 6 templates below
+            │   ├── heroes/       One file per hero: frontendDeveloper.ts, backendDeveloper.ts,
+            │   │                 devopsEngineer.ts, qaTester.ts, securityEngineer.ts, dataEngineer.ts
+            │   ├── raidBosses.ts RAID_BOSSES[], RAID_NODES[] (incl. hidden floor 7), getBossAppearance(),
+            │   │                 isEliteBoss(), getEliteSkill() — assembles the 6 templates below
+            │   ├── bosses/       One file per boss: productOwner.ts, projectManager.ts, techLead.ts,
+            │   │                 engineeringManager.ts, directorOfEngineering.ts, cco.ts
             │   └── equipment.ts  Loot drop pool
             └── logic/
                 ├── combat.ts       Public API: resolveHeroAction(), getActiveHero(),
@@ -134,11 +166,12 @@ d9r-game/
                 │                   addStatusEffect(), tickBattleEffects(),
                 │                   applySkillEffect()
                 ├── combatBoss.ts   Boss turn: resolveSingleBossAttack(),
-                │                   resolveEliteBossSkill(), resolveBossTurnPhase(),
-                │                   advanceHeroAndMaybeBoss()
-                ├── battleSetup.ts  State init: buildBattleHero(), createRaidBoss(),
-                │                   createBattleState()
-                └── progression.ts  Levelling, upgrade costs, daily rewards, loot rewards
+                │                   resolveEliteBossSkill(), resolveBossTurnPhase() — multi-boss aware
+                │                   (independent HP per boss via BattleState.bossList)
+                ├── battleSetup.ts  State init: buildBattleHero(), createRaidBoss(), createBattleState()
+                │                   (carryHeroes option preserves HP across multi-encounter nodes)
+                └── progression.ts  Levelling, upgrade costs, daily rewards,
+                                    rarity-weighted loot rewards (extraStats)
 ```
 
 ---
@@ -159,15 +192,23 @@ Six developer heroes — each maps to a spritesheet frame and has a unique role 
 Stats scale per level: `base × (1 + (level − 1) × 0.085)`.
 Upgrade cost: `75 + level × 45` gold.
 
-### Damage effect → hero role mapping
-| Role     | Effect frame | Visual         |
-| -------- | ------------ | -------------- |
-| Frontend | 2            | Large flame    |
-| Backend  | 12           | Red slash arc  |
-| DevOps   | 6            | Lightning bolt |
-| QA       | 13           | Explosive arc  |
-| Security | 14           | Starburst      |
-| Data     | 5            | Thunder spark  |
+---
+
+## Map
+
+The Corporate Tower map is a horizontal side-scroller (`builders/mapView.ts`):
+
+- The first party member's hero sprite runs along a dark cityscape track; each boss floor
+  is an obstacle block with a mini-boss sprite above it.
+- `refreshMap` (`refresh/views.ts`) scrolls the container to keep the hero at 26% of screen
+  width and tweens the hero to the correct track position as raid progress advances.
+- Boss obstacles are colour-coded: green = cleared, orange = current, dark = locked; tap to deploy.
+- **Floor 7 — Executive Suite (hidden)** unlocks after all 6 story bosses are cleared: two
+  encounters, each pitting the party against three independent bosses at once (see
+  [Multi-boss floor 7](#boss-turn) below).
+
+> Earlier map designs (a building-facade layout, then a horizontal swipe carousel) were both
+> tried and rejected — do not revert to either.
 
 ---
 
@@ -200,6 +241,9 @@ Upgrade cost: `75 + level × 45` gold.
 - **Countdown** ticks down by 1 each round.
 - At countdown = 0: normal boss uses **Thread Quake** (party AoE spell); elite boss uses its **special debuff skill** instead.
 - Countdown resets to 4 after the special.
+- **Multi-boss floor 7**: the hidden Executive Suite floor pits the party against 3 independent
+  bosses at once (`BattleState.bossList`), each with its own HP bar, skills, and attack sequence.
+  Tap a boss slot to target it (amber ring marks the selection); defeated bosses render at 30% alpha.
 
 ### Battle log (bottom panel)
 - Displays the last 5 events (newest first) with tone-coded colours.
@@ -209,24 +253,38 @@ Upgrade cost: `75 + level × 45` gold.
 
 ### Visual effects
 - Float numbers: red = damage taken, blue = heal, yellow ⚡ = ultimate.
-- Damage effect sprite flashes over the boss when a hero acts (role-matched frame).
-- Damage effect sprite flashes over the hero slot when the boss attacks or debuffs.
+- Effect sprite (procedural sequence, see `handlers/animations.ts`) flashes over the boss when
+  a hero acts, and over the hero slot when the boss attacks or debuffs.
 - Boss image shakes when it takes damage.
 - **Boss skill banner** — red banner with the boss's skill name appears before each boss attack.
 - **Hero skill banner** — blue banner with the hero's skill/ultimate name appears before the hero acts; the attack resolves after the banner fades (~400 ms delay).
+- **Battle transition** — deploying into a raid shows the floor label, the party's hero sprites, and a loading bar (`handlers/transition.ts`); the defeat/victory modal is deferred until all boss attack animations finish.
+
+#### Hero → effect mapping
+| Hero                | Basic attack sequence            | Skill effect              |
+| ------------------- | --------------------------------- | -------------------------- |
+| Frontend Developer  | `hero-atk-frontend-developer`     | Fire (`skill-fire`)        |
+| Backend Developer   | `hero-atk-backend-developer`      | Cosmic 1                   |
+| DevOps Engineer     | `hero-atk-devops-engineer`        | Light (`skill-light`)      |
+| QA Tester           | `hero-atk-qa-tester`              | Cosmic 2                   |
+| Security Engineer   | `hero-atk-security-engineer`      | Cosmic 4 (default strike)  |
+| Data Engineer       | `hero-atk-data-engineer`          | Cosmic 3 / Water           |
 
 ---
 
 ## Community Comments
 
-Commenting on the game's Reddit post is a passive way to contribute to your run:
+Commenting on the game's Reddit post is a passive way to contribute to your run. All three
+triggers fire server-side via Devvit's `on-comment-submit` event (`src/server/routes/triggers.ts`)
+— no in-game action needed.
 
-- Any comment on the post awards the commenter **+300 gold** automatically.
-- The trigger fires server-side via Devvit's `on-comment-submit` event — no in-game action needed.
-- Gold is credited to the commenter's save in Redis immediately.
-- Use it to farm upgrade currency between energy regeneration.
+| Trigger                       | Effect                                                              |
+| ------------------------------ | -------------------------------------------------------------------- |
+| Any comment                     | **+300 gold**, credited to the commenter's save in Redis immediately |
+| Comment body is exactly `agile`   | **+10 Energy**, broadcast to every player on their next session load, with an in-game toast |
+| Comment body is exactly `ship it` | **+200 gold**, broadcast to every player on their next session load |
 
-Server implementation: `src/server/routes/triggers.ts` → `on-comment-submit` handler.
+Comment body match is trimmed and case-insensitive.
 
 ---
 
@@ -289,9 +347,15 @@ The Corporate Tower map shows a live community panel at the top:
 ## Progression
 
 - **Daily reward** — claimable once per UTC day; gives gold, gems, and energy.
-- **Equipment** — drops on raid victory; up to 8 items shown in Loot view.
+- **Equipment** — drops on raid victory; rarity-weighted, up to 8 items shown in Loot view.
+  Rarity gates how many stats an item boosts: Common 1 · Rare 2 · Epic 3 · Legendary 4 · Mythic 5 (all).
+- **Loot sell/equip** — each item can be sold for gold (rate scales with rarity) or equipped;
+  each hero can hold up to 3 items, and equipping re-equips an item from whichever hero
+  currently has it. `getLootDamageBonus` only counts a hero's *equipped* items.
 - **Hero EXP** — party members gain EXP proportional to raid damage dealt.
 - **Skill upgrades** — each hero has 2 skill unlock levels; the Detail sheet shows the next unlock.
+- **HP carry-over** — on multi-encounter nodes (elite floors, hidden floor 7), heroes carry their
+  exact HP from one boss into the next instead of resetting to full.
 
 ---
 
