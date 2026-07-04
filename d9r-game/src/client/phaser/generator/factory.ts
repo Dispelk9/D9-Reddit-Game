@@ -92,9 +92,10 @@ const DEFAULT_CONFIG: CharConfig = {
 export function drawCharacter(
   ctx: CanvasRenderingContext2D,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   // Build geometry + colour palette from config
-  const sk  = buildSkeleton(cfg.race, cfg.body, cfg.gender);
+  const sk = buildSkeleton(cfg.race, cfg.body, cfg.gender);
   const pal = buildPalette(cfg);
 
   // 1. Clear canvas
@@ -107,10 +108,10 @@ export function drawCharacter(
   drawHairBack(ctx, sk, pal, cfg);
 
   // 4. Skin body base: head shape, neck placeholder, visible hands
-  drawBodyBase(ctx, sk, pal, cfg);
+  drawBodyBase(ctx, sk, pal, cfg, armsUp);
 
   // 5. Suit: trousers, boots, jacket body, arms, shirt, tie, lapels
-  drawSuit(ctx, sk, pal, cfg);
+  drawSuit(ctx, sk, pal, cfg, armsUp);
 
   // 6. Neck above collar (drawn after suit so it sits on top of the collar)
   drawNeck(ctx, sk, pal);
@@ -128,10 +129,10 @@ export function drawCharacter(
   drawFace(ctx, sk, pal, cfg);
 
   // 11. Accessories (glasses, badge, watch, briefcase, …)
-  drawAccessories(ctx, sk, pal, cfg);
+  drawAccessories(ctx, sk, pal, cfg, armsUp);
 
   // 12. Weapons (staff, sword, tome, laptop, …)
-  drawWeapons(ctx, sk, pal, cfg);
+  drawWeapons(ctx, sk, pal, cfg, armsUp);
 
   // 13. Element magic visual effect
   drawMagicEffect(ctx, sk, cfg);
@@ -151,17 +152,22 @@ export function drawCharacter(
  * Useful for generating sprites, thumbnails, or Phaser textures without
  * supplying an existing canvas.
  */
-export function createCharCanvas(cfg: CharConfig): HTMLCanvasElement {
+export function createCharCanvas(
+  cfg: CharConfig,
+  armsUp = false
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width  = 512;
+  canvas.width = 512;
   canvas.height = 512;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('factory: could not get 2D context from newly created canvas');
+    throw new Error(
+      'factory: could not get 2D context from newly created canvas'
+    );
   }
 
-  drawCharacter(ctx, cfg);
+  drawCharacter(ctx, cfg, armsUp);
   return canvas;
 }
 
@@ -192,7 +198,7 @@ function makeDrawable(cfg: CharConfig): DrawableChar {
  * @param roleId - e.g. 'frontend-developer', 'tech-lead', 'cco'
  */
 export function createRole(roleId: string): DrawableChar {
-  const found = ALL_ROLES.find(r => r.id === roleId);
+  const found = ALL_ROLES.find((r) => r.id === roleId);
   return makeDrawable(found ? found.config : DEFAULT_CONFIG);
 }
 
@@ -210,6 +216,6 @@ export function createRole(roleId: string): DrawableChar {
  */
 export function createRoleByTitle(title: string): DrawableChar {
   const needle = title.trim().toLowerCase();
-  const found  = ALL_ROLES.find(r => r.title.toLowerCase() === needle);
+  const found = ALL_ROLES.find((r) => r.title.toLowerCase() === needle);
   return makeDrawable(found ? found.config : DEFAULT_CONFIG);
 }

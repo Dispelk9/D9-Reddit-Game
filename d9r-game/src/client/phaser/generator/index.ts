@@ -13,7 +13,12 @@ import Phaser from 'phaser';
 // ---------------------------------------------------------------------------
 
 export * from './types';
-export { createRole, createRoleByTitle, drawCharacter, createCharCanvas } from './factory';
+export {
+  createRole,
+  createRoleByTitle,
+  drawCharacter,
+  createCharCanvas,
+} from './factory';
 export { ALL_ROLES } from './roles';
 
 // ---------------------------------------------------------------------------
@@ -29,25 +34,25 @@ import { createRole, createCharCanvas } from './factory';
 /** Maps each Phaser texture key to the roleId used to build the character. */
 const HERO_KEYS: Record<string, string> = {
   'hero-frontend-developer': 'frontend-developer',
-  'hero-backend-developer':  'backend-developer',
-  'hero-devops-engineer':    'devops-engineer',
-  'hero-qa-tester':          'qa-tester',
-  'hero-security-engineer':  'security-engineer',
-  'hero-data-engineer':      'data-engineer',
+  'hero-backend-developer': 'backend-developer',
+  'hero-devops-engineer': 'devops-engineer',
+  'hero-qa-tester': 'qa-tester',
+  'hero-security-engineer': 'security-engineer',
+  'hero-data-engineer': 'data-engineer',
 };
 
 const BOSS_KEYS: Record<string, string> = {
-  'boss-product-owner':          'product-owner',
-  'boss-project-manager':        'project-manager',
-  'boss-tech-lead':              'tech-lead',
-  'boss-engineering-manager':    'engineering-manager',
-  'boss-director-of-engineering':'director-of-engineering',
-  'boss-cco':                    'cco',
+  'boss-product-owner': 'product-owner',
+  'boss-project-manager': 'project-manager',
+  'boss-tech-lead': 'tech-lead',
+  'boss-engineering-manager': 'engineering-manager',
+  'boss-director-of-engineering': 'director-of-engineering',
+  'boss-cco': 'cco',
 };
 
 const MINI_BOSS_KEYS: Record<string, string> = {
   'mini-boss-secretary': 'secretary',
-  'mini-boss-security':  'security-guard',
+  'mini-boss-security': 'security-guard',
 };
 
 // ---------------------------------------------------------------------------
@@ -77,19 +82,33 @@ export function generateAllCorporateSprites(scene: Phaser.Scene): void {
   };
 
   for (const [key, roleId] of Object.entries(allKeys)) {
-    // Remove stale texture so Phaser does not warn about duplicate keys
-    if (scene.textures.exists(key)) {
-      scene.textures.remove(key);
+    const char = createRole(roleId);
+
+    // Idle texture, plus a '-victory' variant (arms raised) used to animate
+    // the end-of-node celebration until the summary dialog is closed.
+    const variants: Array<{ textureKey: string; armsUp: boolean }> = [
+      { textureKey: key, armsUp: false },
+      { textureKey: `${key}-victory`, armsUp: true },
+    ];
+
+    for (const { textureKey, armsUp } of variants) {
+      // Remove stale texture so Phaser does not warn about duplicate keys
+      if (scene.textures.exists(textureKey)) {
+        scene.textures.remove(textureKey);
+      }
+
+      const canvas = createCharCanvas(char.config, armsUp);
+
+      // Register with Phaser's texture manager
+      scene.textures.addCanvas(
+        textureKey,
+        canvas as unknown as HTMLImageElement
+      );
+
+      // Apply linear filtering for smooth scaling
+      scene.textures
+        .get(textureKey)
+        .setFilter(Phaser.Textures.FilterMode.LINEAR);
     }
-
-    // Build the character and render to an offscreen canvas
-    const char   = createRole(roleId);
-    const canvas = createCharCanvas(char.config);
-
-    // Register with Phaser's texture manager
-    scene.textures.addCanvas(key, canvas as unknown as HTMLImageElement);
-
-    // Apply linear filtering for smooth scaling
-    scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
 }

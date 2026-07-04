@@ -1,10 +1,7 @@
 import Phaser from 'phaser';
 import { context } from '@devvit/web/client';
 import { COLORS, FONT, H, W } from '../constants';
-import {
-  type EffectKey,
-  HERO_SPRITE_CONFIG,
-} from './BootScene';
+import { type EffectKey, HERO_SPRITE_CONFIG } from './BootScene';
 import type { HeroSpriteConfig } from './BootScene';
 import { loadKeeperSave, loadRaidStatus } from '../../keeper/api';
 import type { RaidStatus } from '../../../shared/api';
@@ -18,19 +15,94 @@ import type {
   RewardBundle,
 } from '../../../shared/game/types';
 
-import type { View, HeroSlotRef, HeroCardRef, MapNodeRef, PartyHeroRef, RaidRun, SkillChoiceRef, MultiBossRef } from './GameSceneTypes';
-import { STAGE_X, STAGE_Y, STAGE_W, STAGE_H, FALLBACK_HERO_ID, ENERGY_COST } from './GameSceneTypes';
+import type {
+  View,
+  HeroSlotRef,
+  HeroCardRef,
+  MapNodeRef,
+  PartyHeroRef,
+  RaidRun,
+  SkillChoiceRef,
+  MultiBossRef,
+} from './GameSceneTypes';
+import {
+  STAGE_X,
+  STAGE_Y,
+  STAGE_W,
+  STAGE_H,
+  FALLBACK_HERO_ID,
+  ENERGY_COST,
+} from './GameSceneTypes';
 
 import { buildTitleView, buildMapView } from '../builders/mapView';
 import { buildPartyView, buildHelpView } from '../builders/partyHelpView';
-import { buildHeader, buildSettingsPanel, toggleSettingsPanel, refreshDailyAction } from '../builders/headerSettings';
+import {
+  buildHeader,
+  buildSettingsPanel,
+  toggleSettingsPanel,
+  refreshDailyAction,
+} from '../builders/headerSettings';
 import { buildRaidView, updateStageBg } from '../builders/raidBattle';
-import { buildResultOverlay, buildSkillChoiceOverlay, buildNewGameConfirmOverlay } from '../builders/overlays';
-import { buildHeroesView, buildDetailSheet, buildLootView } from '../builders/heroesLoot';
-import { refreshBoss, refreshHeroSlots, refreshButtons, refreshBattleLog } from '../refresh/battle';
-import { refreshHeader, getOwnedHeroIds, refreshRaidPanel, refreshMap, refreshPartySelect, refreshRaid, refreshResultOverlay, refreshHeroes, refreshLoot } from '../refresh/views';
-import { handleAction, handleHeroAction, spawnEffectSprite, animateBossDefeat, showHeroSkillBanner } from '../handlers/actions';
-import { handleContinue, handleStartRaid, showBattleTransition, openPartySelect, toggleSelectedPartyHero, showDetail, hideDetail, openSkillChoice, hideSkillChoice, chooseSkill, showNewGameConfirm, hideNewGameConfirm, confirmNewGame, handleDailyClaim, handleToggleParty, handleUpgrade, handleGemUpgrade, handleLootUpgrade, moveMapSelection, handleSellLoot, handleEquipLoot, handleUnequipLoot, showLootDetail, hideLootDetail } from '../handlers/navigation';
+import {
+  buildResultOverlay,
+  buildSkillChoiceOverlay,
+  buildNewGameConfirmOverlay,
+} from '../builders/overlays';
+import {
+  buildHeroesView,
+  buildDetailSheet,
+  buildLootView,
+} from '../builders/heroesLoot';
+import {
+  refreshBoss,
+  refreshHeroSlots,
+  refreshButtons,
+  refreshBattleLog,
+} from '../refresh/battle';
+import {
+  refreshHeader,
+  getOwnedHeroIds,
+  refreshRaidPanel,
+  refreshMap,
+  refreshPartySelect,
+  refreshRaid,
+  refreshResultOverlay,
+  refreshHeroes,
+  refreshLoot,
+} from '../refresh/views';
+import {
+  handleAction,
+  handleHeroAction,
+  spawnEffectSprite,
+  animateBossDefeat,
+  showHeroSkillBanner,
+} from '../handlers/actions';
+import {
+  handleContinue,
+  handleStartRaid,
+  showBattleTransition,
+  openPartySelect,
+  toggleSelectedPartyHero,
+  showDetail,
+  hideDetail,
+  openSkillChoice,
+  hideSkillChoice,
+  chooseSkill,
+  showNewGameConfirm,
+  hideNewGameConfirm,
+  confirmNewGame,
+  handleDailyClaim,
+  handleToggleParty,
+  handleUpgrade,
+  handleGemUpgrade,
+  handleLootUpgrade,
+  moveMapSelection,
+  handleSellLoot,
+  handleEquipLoot,
+  handleUnequipLoot,
+  showLootDetail,
+  hideLootDetail,
+} from '../handlers/navigation';
 
 export class GameScene extends Phaser.Scene {
   // State
@@ -128,6 +200,11 @@ export class GameScene extends Phaser.Scene {
   heroSlots: HeroSlotRef[] = [];
   activeHighlight!: Phaser.GameObjects.Graphics;
   activeTween: Phaser.Tweens.Tween | null = null;
+  // Looping idle↔victory texture-swap timers, keyed by the animated image
+  victoryPoseTimers = new Map<
+    Phaser.GameObjects.Image,
+    Phaser.Time.TimerEvent
+  >();
 
   // Per-hero acted flags; reset each round after boss phase
   heroActedThisRound: boolean[] = [false, false, false, false];
@@ -225,25 +302,42 @@ export class GameScene extends Phaser.Scene {
     this.buildNewGameConfirmOverlay();
 
     // Wheel scroll for loot item grid
-    this.input.on('wheel', (_ptr: Phaser.Input.Pointer, _objs: Phaser.GameObjects.GameObject[], _dx: number, dy: number) => {
-      if (this.view !== 'loot' || this.selectedLootItemId !== null) return;
-      this.lootScrollY = Math.max(0, Math.min(this.lootScrollMax, this.lootScrollY + dy * 0.5));
-      this.lootItemsGroup.setY(this.lootItemsGroupBaseY - this.lootScrollY);
-    });
+    this.input.on(
+      'wheel',
+      (
+        _ptr: Phaser.Input.Pointer,
+        _objs: Phaser.GameObjects.GameObject[],
+        _dx: number,
+        dy: number
+      ) => {
+        if (this.view !== 'loot' || this.selectedLootItemId !== null) return;
+        this.lootScrollY = Math.max(
+          0,
+          Math.min(this.lootScrollMax, this.lootScrollY + dy * 0.5)
+        );
+        this.lootItemsGroup.setY(this.lootItemsGroupBaseY - this.lootScrollY);
+      }
+    );
 
     this.setView('title');
 
-    const { save, communityBoost, shipItBoost } = await loadKeeperSave(this.username);
+    const { save, communityBoost, shipItBoost } = await loadKeeperSave(
+      this.username
+    );
     this.profile = save;
     this.selectedParty = this.profile.party.slice(0, 4);
     if (communityBoost) {
       this.time.delayedCall(1500, () =>
-        this.showNotification('Community typed "agile"! +10 ⚡ Energy for everyone!')
+        this.showNotification(
+          'Community typed "agile"! +10 ⚡ Energy for everyone!'
+        )
       );
     }
     if (shipItBoost) {
       this.time.delayedCall(1800, () =>
-        this.showNotification('Community shipped it! +200 💰 Gold for everyone!')
+        this.showNotification(
+          'Community shipped it! +200 💰 Gold for everyone!'
+        )
       );
     }
     this.refreshAll();
@@ -268,7 +362,10 @@ export class GameScene extends Phaser.Scene {
     if (v !== 'raid') this.hideSkillChoice();
     if (v !== 'title') this.hideNewGameConfirm();
     if (v !== 'raid') this.resultGroup?.setVisible(false);
-    if (v === 'loot') { this.lootScrollY = 0; }
+    if (v !== 'raid') this.stopAllVictoryPoses();
+    if (v === 'loot') {
+      this.lootScrollY = 0;
+    }
     if (v === 'map') {
       this.refreshMap();
       void loadRaidStatus().then((raid) => {
@@ -318,7 +415,12 @@ export class GameScene extends Phaser.Scene {
       duration: 180,
       onComplete: () => {
         this.time.delayedCall(2200, () => {
-          this.tweens.add({ targets: notif, alpha: 0, duration: 380, onComplete: () => notif.destroy() });
+          this.tweens.add({
+            targets: notif,
+            alpha: 0,
+            duration: 380,
+            onComplete: () => notif.destroy(),
+          });
         });
       },
     });
@@ -342,12 +444,17 @@ export class GameScene extends Phaser.Scene {
 
         // Phase 2: show battle counter on top of the curtain.
         const text = this.add
-          .text(STAGE_X + STAGE_W / 2, STAGE_Y + STAGE_H / 2, `Battle  ${index} / ${total}`, {
-            fontSize: '24px',
-            fontStyle: 'bold',
-            fontFamily: FONT.sans,
-            color: '#ffffff',
-          })
+          .text(
+            STAGE_X + STAGE_W / 2,
+            STAGE_Y + STAGE_H / 2,
+            `Battle  ${index} / ${total}`,
+            {
+              fontSize: '24px',
+              fontStyle: 'bold',
+              fontFamily: FONT.sans,
+              color: '#ffffff',
+            }
+          )
           .setOrigin(0.5)
           .setDepth(45);
 
@@ -358,7 +465,10 @@ export class GameScene extends Phaser.Scene {
             x: STAGE_X + STAGE_W,
             duration: 300,
             ease: 'Sine.Out',
-            onComplete: () => { curtain.destroy(); text.destroy(); },
+            onComplete: () => {
+              curtain.destroy();
+              text.destroy();
+            },
           });
         });
       },
@@ -387,13 +497,48 @@ export class GameScene extends Phaser.Scene {
     return this.getHeroSpriteConfig(heroId).key;
   }
 
-  setHeroPose(
-    image: Phaser.GameObjects.Image,
-    heroId: string,
-    _pose: HeroPose
-  ) {
+  setHeroPose(image: Phaser.GameObjects.Image, heroId: string, pose: HeroPose) {
     const config = this.getHeroSpriteConfig(heroId);
-    image.setTexture(config.key);
+    this.stopVictoryPose(image);
+
+    if (pose === 'victory') {
+      this.startVictoryPose(image, config.key);
+    } else {
+      image.setTexture(config.key);
+    }
+  }
+
+  // Alternates an image between its idle and '<key>-victory' texture every
+  // beat, looping until stopVictoryPose()/stopAllVictoryPoses() is called.
+  private startVictoryPose(image: Phaser.GameObjects.Image, baseKey: string) {
+    const victoryKey = `${baseKey}-victory`;
+    image.setTexture(baseKey);
+    if (!this.textures.exists(victoryKey)) return;
+
+    let showingVictory = false;
+    const timer = this.time.addEvent({
+      delay: 420,
+      loop: true,
+      callback: () => {
+        showingVictory = !showingVictory;
+        image.setTexture(showingVictory ? victoryKey : baseKey);
+      },
+    });
+    this.victoryPoseTimers.set(image, timer);
+  }
+
+  private stopVictoryPose(image: Phaser.GameObjects.Image) {
+    const timer = this.victoryPoseTimers.get(image);
+    if (!timer) return;
+    timer.remove();
+    this.victoryPoseTimers.delete(image);
+  }
+
+  // Stops every looping victory-pose animation — called when the summary
+  // dialog (and the raid view behind it) closes.
+  stopAllVictoryPoses() {
+    this.victoryPoseTimers.forEach((timer) => timer.remove());
+    this.victoryPoseTimers.clear();
   }
 
   // ══════════════════════════════════════════════════════════════════════
@@ -401,7 +546,12 @@ export class GameScene extends Phaser.Scene {
   // ══════════════════════════════════════════════════════════════════════
 
   override update(_time: number, delta: number) {
-    if (!this.profile || this.profile.energy >= 100 || !this.profile.energyRefillAt) return;
+    if (
+      !this.profile ||
+      this.profile.energy >= 100 ||
+      !this.profile.energyRefillAt
+    )
+      return;
     this.energyUpdateAccum += delta;
     if (this.energyUpdateAccum >= 1000) {
       this.energyUpdateAccum -= 1000;
@@ -410,7 +560,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   getEnergyTimerText(): string {
-    if (!this.profile || this.profile.energy >= 100 || !this.profile.energyRefillAt) return '';
+    if (
+      !this.profile ||
+      this.profile.energy >= 100 ||
+      !this.profile.energyRefillAt
+    )
+      return '';
     const msLeft = new Date(this.profile.energyRefillAt).getTime() - Date.now();
     if (msLeft <= 0) return '⚡ +1 soon…';
     const totalSecs = Math.ceil(msLeft / 1000);
@@ -436,75 +591,185 @@ export class GameScene extends Phaser.Scene {
   // ══════════════════════════════════════════════════════════════════════
 
   // Builders — private: called once from create(), must not be called externally
-  private buildTitleView() { buildTitleView(this); }
-  private buildMapView() { buildMapView(this); }
-  private buildPartyView() { buildPartyView(this); }
-  private buildHelpView() { buildHelpView(this); }
-  private buildHeader() { buildHeader(this); }
-  private buildSettingsPanel() { buildSettingsPanel(this); }
-  toggleSettingsPanel() { toggleSettingsPanel(this); }
-  refreshDailyAction() { refreshDailyAction(this); }
-  private buildRaidView() { buildRaidView(this); }
-  updateStageBg(raidLevel: number) { updateStageBg(this, raidLevel); }
-  private buildResultOverlay() { buildResultOverlay(this); }
-  private buildSkillChoiceOverlay() { buildSkillChoiceOverlay(this); }
-  private buildNewGameConfirmOverlay() { buildNewGameConfirmOverlay(this); }
-  private buildHeroesView() { buildHeroesView(this); }
-  private buildDetailSheet() { buildDetailSheet(this); }
-  private buildLootView() { buildLootView(this); }
+  private buildTitleView() {
+    buildTitleView(this);
+  }
+  private buildMapView() {
+    buildMapView(this);
+  }
+  private buildPartyView() {
+    buildPartyView(this);
+  }
+  private buildHelpView() {
+    buildHelpView(this);
+  }
+  private buildHeader() {
+    buildHeader(this);
+  }
+  private buildSettingsPanel() {
+    buildSettingsPanel(this);
+  }
+  toggleSettingsPanel() {
+    toggleSettingsPanel(this);
+  }
+  refreshDailyAction() {
+    refreshDailyAction(this);
+  }
+  private buildRaidView() {
+    buildRaidView(this);
+  }
+  updateStageBg(raidLevel: number) {
+    updateStageBg(this, raidLevel);
+  }
+  private buildResultOverlay() {
+    buildResultOverlay(this);
+  }
+  private buildSkillChoiceOverlay() {
+    buildSkillChoiceOverlay(this);
+  }
+  private buildNewGameConfirmOverlay() {
+    buildNewGameConfirmOverlay(this);
+  }
+  private buildHeroesView() {
+    buildHeroesView(this);
+  }
+  private buildDetailSheet() {
+    buildDetailSheet(this);
+  }
+  private buildLootView() {
+    buildLootView(this);
+  }
 
   // Refresh
-  refreshHeader() { refreshHeader(this); }
-  getOwnedHeroIds() { return getOwnedHeroIds(this); }
-  refreshRaidPanel() { refreshRaidPanel(this); }
-  refreshMap() { refreshMap(this); }
-  refreshPartySelect() { refreshPartySelect(this); }
-  refreshRaid() { refreshRaid(this); }
-  refreshBoss() { refreshBoss(this); }
-  refreshHeroSlots() { refreshHeroSlots(this); }
-  refreshButtons() { refreshButtons(this); }
-  refreshBattleLog() { refreshBattleLog(this); }
-  refreshResultOverlay() { refreshResultOverlay(this); }
-  refreshHeroes() { refreshHeroes(this); }
-  refreshLoot() { refreshLoot(this); }
+  refreshHeader() {
+    refreshHeader(this);
+  }
+  getOwnedHeroIds() {
+    return getOwnedHeroIds(this);
+  }
+  refreshRaidPanel() {
+    refreshRaidPanel(this);
+  }
+  refreshMap() {
+    refreshMap(this);
+  }
+  refreshPartySelect() {
+    refreshPartySelect(this);
+  }
+  refreshRaid() {
+    refreshRaid(this);
+  }
+  refreshBoss() {
+    refreshBoss(this);
+  }
+  refreshHeroSlots() {
+    refreshHeroSlots(this);
+  }
+  refreshButtons() {
+    refreshButtons(this);
+  }
+  refreshBattleLog() {
+    refreshBattleLog(this);
+  }
+  refreshResultOverlay() {
+    refreshResultOverlay(this);
+  }
+  refreshHeroes() {
+    refreshHeroes(this);
+  }
+  refreshLoot() {
+    refreshLoot(this);
+  }
 
   // Handlers — actions
-  handleAction(action: BattleAction, selectedSkill?: HeroSkill, skillChoiceIndex = 0) {
+  handleAction(
+    action: BattleAction,
+    selectedSkill?: HeroSkill,
+    skillChoiceIndex = 0
+  ) {
     handleAction(this, action, selectedSkill, skillChoiceIndex);
   }
-  handleHeroAction(heroIndex: number, action: BattleAction, selectedSkill?: HeroSkill) {
+  handleHeroAction(
+    heroIndex: number,
+    action: BattleAction,
+    selectedSkill?: HeroSkill
+  ) {
     handleHeroAction(this, heroIndex, action, selectedSkill);
   }
   showHeroSkillBanner(skillName: string, onComplete: () => void) {
     showHeroSkillBanner(this, skillName, onComplete);
   }
-  animateBossDefeat() { animateBossDefeat(this); }
+  animateBossDefeat() {
+    animateBossDefeat(this);
+  }
   spawnEffectSprite(effectKey: EffectKey, x: number, y: number, size?: number) {
     spawnEffectSprite(this, effectKey, x, y, size);
   }
 
   // Handlers — navigation
-  handleContinue() { handleContinue(this); }
-  confirmNewGame() { confirmNewGame(this); }
-  openPartySelect(raidLevel: number) { openPartySelect(this, raidLevel); }
-  toggleSelectedPartyHero(heroId: string) { toggleSelectedPartyHero(this, heroId); }
-  showDetail(heroId: string) { showDetail(this, heroId); }
-  hideDetail() { hideDetail(this); }
-  openSkillChoice(heroIndex?: number) { openSkillChoice(this, heroIndex); }
-  hideSkillChoice() { hideSkillChoice(this); }
-  chooseSkill(index: number) { chooseSkill(this, index); }
-  showNewGameConfirm() { showNewGameConfirm(this); }
-  hideNewGameConfirm() { hideNewGameConfirm(this); }
-  handleDailyClaim() { handleDailyClaim(this); }
-  handleToggleParty(heroId: string) { handleToggleParty(this, heroId); }
-  handleUpgrade(heroId: string) { handleUpgrade(this, heroId); }
-  handleGemUpgrade(heroId: string) { handleGemUpgrade(this, heroId); }
-  handleLootUpgrade(itemId: string) { handleLootUpgrade(this, itemId); }
-  handleSellLoot(itemId: string) { handleSellLoot(this, itemId); }
-  handleEquipLoot(heroId: string, itemId: string) { handleEquipLoot(this, heroId, itemId); }
-  handleUnequipLoot(itemId: string) { handleUnequipLoot(this, itemId); }
-  showLootDetail(itemId: string) { showLootDetail(this, itemId); }
-  hideLootDetail() { hideLootDetail(this); }
+  handleContinue() {
+    handleContinue(this);
+  }
+  confirmNewGame() {
+    confirmNewGame(this);
+  }
+  openPartySelect(raidLevel: number) {
+    openPartySelect(this, raidLevel);
+  }
+  toggleSelectedPartyHero(heroId: string) {
+    toggleSelectedPartyHero(this, heroId);
+  }
+  showDetail(heroId: string) {
+    showDetail(this, heroId);
+  }
+  hideDetail() {
+    hideDetail(this);
+  }
+  openSkillChoice(heroIndex?: number) {
+    openSkillChoice(this, heroIndex);
+  }
+  hideSkillChoice() {
+    hideSkillChoice(this);
+  }
+  chooseSkill(index: number) {
+    chooseSkill(this, index);
+  }
+  showNewGameConfirm() {
+    showNewGameConfirm(this);
+  }
+  hideNewGameConfirm() {
+    hideNewGameConfirm(this);
+  }
+  handleDailyClaim() {
+    handleDailyClaim(this);
+  }
+  handleToggleParty(heroId: string) {
+    handleToggleParty(this, heroId);
+  }
+  handleUpgrade(heroId: string) {
+    handleUpgrade(this, heroId);
+  }
+  handleGemUpgrade(heroId: string) {
+    handleGemUpgrade(this, heroId);
+  }
+  handleLootUpgrade(itemId: string) {
+    handleLootUpgrade(this, itemId);
+  }
+  handleSellLoot(itemId: string) {
+    handleSellLoot(this, itemId);
+  }
+  handleEquipLoot(heroId: string, itemId: string) {
+    handleEquipLoot(this, heroId, itemId);
+  }
+  handleUnequipLoot(itemId: string) {
+    handleUnequipLoot(this, itemId);
+  }
+  showLootDetail(itemId: string) {
+    showLootDetail(this, itemId);
+  }
+  hideLootDetail() {
+    hideLootDetail(this);
+  }
   handleBossTarget(index: number): void {
     if (!this.battle?.bossList) return;
     const targetBoss = this.battle.bossList[index];
@@ -512,9 +777,17 @@ export class GameScene extends Phaser.Scene {
     this.battle = { ...this.battle, boss: targetBoss, activeBossIndex: index };
     refreshBoss(this);
   }
-  handleStartRaid() { handleStartRaid(this); }
-  moveMapSelection(dir: number) { moveMapSelection(this, dir); }
-  showBattleTransition(node: RaidNode, battle: BattleState, onComplete: () => void) {
+  handleStartRaid() {
+    handleStartRaid(this);
+  }
+  moveMapSelection(dir: number) {
+    moveMapSelection(this, dir);
+  }
+  showBattleTransition(
+    node: RaidNode,
+    battle: BattleState,
+    onComplete: () => void
+  ) {
     showBattleTransition(this, node, battle, onComplete);
   }
 }

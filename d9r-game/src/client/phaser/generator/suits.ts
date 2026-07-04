@@ -9,6 +9,7 @@
  */
 
 import { CharConfig, Skeleton, CharPalette, SuitVariant } from './types';
+import { withArmRaised } from './pose';
 
 // ---------------------------------------------------------------------------
 // Utility helpers
@@ -17,22 +18,27 @@ import { CharConfig, Skeleton, CharPalette, SuitVariant } from './types';
 /** Fill a path with a left-to-right linear gradient. */
 function fillGradLR(
   ctx: CanvasRenderingContext2D,
-  x0: number, x1: number,
-  colorLeft: string, colorMid: string, colorRight: string,
+  x0: number,
+  x1: number,
+  colorLeft: string,
+  colorMid: string,
+  colorRight: string
 ): void {
   const g = ctx.createLinearGradient(x0, 0, x1, 0);
-  g.addColorStop(0,    colorLeft);
+  g.addColorStop(0, colorLeft);
   g.addColorStop(0.45, colorMid);
   g.addColorStop(0.75, colorMid);
-  g.addColorStop(1,    colorRight);
+  g.addColorStop(1, colorRight);
   ctx.fillStyle = g;
 }
 
 /** Fill a path with a top-to-bottom linear gradient. */
 function fillGradTB(
   ctx: CanvasRenderingContext2D,
-  y0: number, y1: number,
-  colorTop: string, colorBot: string,
+  y0: number,
+  y1: number,
+  colorTop: string,
+  colorBot: string
 ): void {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
   g.addColorStop(0, colorTop);
@@ -50,7 +56,11 @@ function stroke(ctx: CanvasRenderingContext2D, color: string, width = 2): void {
 /** Rounded rectangle path helper. */
 function roundRect(
   ctx: CanvasRenderingContext2D,
-  x: number, y: number, w: number, h: number, r: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
 ): void {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -83,7 +93,7 @@ export function drawTrousers(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
   pal: CharPalette,
-  variant: SuitVariant,
+  variant: SuitVariant
 ): void {
   const { cx, hipY, hipW, kneeY, ankleY, legW, waistY, waistW } = sk;
   const fem = false; // shape flag handled via hipW already in skeleton
@@ -92,8 +102,8 @@ export function drawTrousers(
   const isTactical = variant === 'military' || variant === 'armor_suit';
 
   // Half-widths at various levels
-  const hw  = hipW  / 2;
-  const lw  = legW  / 2;
+  const hw = hipW / 2;
+  const lw = legW / 2;
   const cuf = lw * 0.85; // cuff taper at ankle
 
   // Extra hip flare for pencil-skirt executive (handled below per variant)
@@ -106,28 +116,33 @@ export function drawTrousers(
   // outer left edge: hip → knee → ankle
   ctx.moveTo(cx - hw, hipY);
   ctx.bezierCurveTo(
-    cx - hw - 4, hipY + (kneeY - hipY) * 0.4,
-    cx - lw - 2, hipY + (kneeY - hipY) * 0.8,
-    cx - lw, kneeY,
+    cx - hw - 4,
+    hipY + (kneeY - hipY) * 0.4,
+    cx - lw - 2,
+    hipY + (kneeY - hipY) * 0.8,
+    cx - lw,
+    kneeY
   );
   ctx.bezierCurveTo(
-    cx - lw, kneeY + (ankleY - kneeY) * 0.4,
-    cx - cuf, ankleY - 10,
-    cx - cuf, ankleY,
+    cx - lw,
+    kneeY + (ankleY - kneeY) * 0.4,
+    cx - cuf,
+    ankleY - 10,
+    cx - cuf,
+    ankleY
   );
   // crotch bottom
   ctx.lineTo(cx, ankleY + 2); // inner seam base — meets right leg
   ctx.lineTo(cx, ankleY + 2);
   // inner left edge: ankle → knee → hip
+  ctx.bezierCurveTo(cx + 2, ankleY - 8, cx + 2, kneeY + 4, cx, kneeY);
   ctx.bezierCurveTo(
-    cx + 2, ankleY - 8,
-    cx + 2, kneeY + 4,
-    cx, kneeY,
-  );
-  ctx.bezierCurveTo(
-    cx, kneeY - (kneeY - hipY) * 0.4,
-    cx + 2, hipY + 8,
-    cx + 2, hipY,
+    cx,
+    kneeY - (kneeY - hipY) * 0.4,
+    cx + 2,
+    hipY + 8,
+    cx + 2,
+    hipY
   );
   ctx.closePath();
 
@@ -139,25 +154,30 @@ export function drawTrousers(
   ctx.beginPath();
   ctx.moveTo(cx + hw, hipY);
   ctx.bezierCurveTo(
-    cx + hw + 4, hipY + (kneeY - hipY) * 0.4,
-    cx + lw + 2, hipY + (kneeY - hipY) * 0.8,
-    cx + lw, kneeY,
+    cx + hw + 4,
+    hipY + (kneeY - hipY) * 0.4,
+    cx + lw + 2,
+    hipY + (kneeY - hipY) * 0.8,
+    cx + lw,
+    kneeY
   );
   ctx.bezierCurveTo(
-    cx + lw, kneeY + (ankleY - kneeY) * 0.4,
-    cx + cuf, ankleY - 10,
-    cx + cuf, ankleY,
+    cx + lw,
+    kneeY + (ankleY - kneeY) * 0.4,
+    cx + cuf,
+    ankleY - 10,
+    cx + cuf,
+    ankleY
   );
   ctx.lineTo(cx, ankleY + 2);
+  ctx.bezierCurveTo(cx - 2, ankleY - 8, cx - 2, kneeY + 4, cx, kneeY);
   ctx.bezierCurveTo(
-    cx - 2, ankleY - 8,
-    cx - 2, kneeY + 4,
-    cx, kneeY,
-  );
-  ctx.bezierCurveTo(
-    cx, kneeY - (kneeY - hipY) * 0.4,
-    cx - 2, hipY + 8,
-    cx - 2, hipY,
+    cx,
+    kneeY - (kneeY - hipY) * 0.4,
+    cx - 2,
+    hipY + 8,
+    cx - 2,
+    hipY
   );
   ctx.closePath();
 
@@ -168,14 +188,28 @@ export function drawTrousers(
   // Crease line — center front
   ctx.beginPath();
   ctx.moveTo(cx - lw * 0.3, hipY + 10);
-  ctx.bezierCurveTo(cx - lw * 0.25, kneeY, cx - lw * 0.2, ankleY - 20, cx - lw * 0.15, ankleY);
+  ctx.bezierCurveTo(
+    cx - lw * 0.25,
+    kneeY,
+    cx - lw * 0.2,
+    ankleY - 20,
+    cx - lw * 0.15,
+    ankleY
+  );
   ctx.strokeStyle = pal.suitDark;
   ctx.lineWidth = 1;
   ctx.globalAlpha = 0.4;
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(cx + lw * 0.3, hipY + 10);
-  ctx.bezierCurveTo(cx + lw * 0.25, kneeY, cx + lw * 0.2, ankleY - 20, cx + lw * 0.15, ankleY);
+  ctx.bezierCurveTo(
+    cx + lw * 0.25,
+    kneeY,
+    cx + lw * 0.2,
+    ankleY - 20,
+    cx + lw * 0.15,
+    ankleY
+  );
   ctx.stroke();
   ctx.globalAlpha = 1;
 
@@ -216,20 +250,20 @@ export function drawBoots(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
   pal: CharPalette,
-  variant: SuitVariant,
+  variant: SuitVariant
 ): void {
   const { cx, ankleY, groundY, legW } = sk;
   const lw = legW / 2;
   const isTactical = variant === 'military' || variant === 'armor_suit';
-  const bootH  = groundY - ankleY;
-  const shoeColor  = isTactical ? '#2A1A0A' : '#1A1A1A';
-  const shoeMid    = isTactical ? '#4A2E14' : '#333333';
-  const shoeLight  = isTactical ? '#6A4422' : '#555555';
+  const bootH = groundY - ankleY;
+  const shoeColor = isTactical ? '#2A1A0A' : '#1A1A1A';
+  const shoeMid = isTactical ? '#4A2E14' : '#333333';
+  const shoeLight = isTactical ? '#6A4422' : '#555555';
 
   const drawSingleBoot = (side: 'left' | 'right'): void => {
     const sign = side === 'left' ? -1 : 1;
-    const bx   = cx + sign * lw * 0.1;   // inner edge x
-    const ox   = cx + sign * (lw + (isTactical ? 8 : 4)); // outer edge x
+    const bx = cx + sign * lw * 0.1; // inner edge x
+    const ox = cx + sign * (lw + (isTactical ? 8 : 4)); // outer edge x
 
     // Sole extrusion
     const soleH = isTactical ? 8 : 5;
@@ -254,14 +288,42 @@ export function drawBoots(
     ctx.beginPath();
     if (side === 'left') {
       ctx.moveTo(ox, ankleY);
-      ctx.bezierCurveTo(ox + 4, ankleY + bootH * 0.3, ox + 6, ankleY + bootH * 0.7, ox + 2, groundY - soleH);
+      ctx.bezierCurveTo(
+        ox + 4,
+        ankleY + bootH * 0.3,
+        ox + 6,
+        ankleY + bootH * 0.7,
+        ox + 2,
+        groundY - soleH
+      );
       ctx.lineTo(cx + 6, groundY - soleH);
-      ctx.bezierCurveTo(cx + 4, ankleY + bootH * 0.6, cx + 2, ankleY + bootH * 0.3, cx + 2, ankleY);
+      ctx.bezierCurveTo(
+        cx + 4,
+        ankleY + bootH * 0.6,
+        cx + 2,
+        ankleY + bootH * 0.3,
+        cx + 2,
+        ankleY
+      );
     } else {
       ctx.moveTo(ox, ankleY);
-      ctx.bezierCurveTo(ox - 4, ankleY + bootH * 0.3, ox - 6, ankleY + bootH * 0.7, ox - 2, groundY - soleH);
+      ctx.bezierCurveTo(
+        ox - 4,
+        ankleY + bootH * 0.3,
+        ox - 6,
+        ankleY + bootH * 0.7,
+        ox - 2,
+        groundY - soleH
+      );
       ctx.lineTo(cx - 6, groundY - soleH);
-      ctx.bezierCurveTo(cx - 4, ankleY + bootH * 0.6, cx - 2, ankleY + bootH * 0.3, cx - 2, ankleY);
+      ctx.bezierCurveTo(
+        cx - 4,
+        ankleY + bootH * 0.6,
+        cx - 2,
+        ankleY + bootH * 0.3,
+        cx - 2,
+        ankleY
+      );
     }
     ctx.closePath();
 
@@ -289,7 +351,7 @@ export function drawBoots(
     if (isTactical) {
       const laceY0 = ankleY + bootH * 0.15;
       const laceY1 = ankleY + bootH * 0.55;
-      const steps  = 4;
+      const steps = 4;
       ctx.strokeStyle = '#8B7355';
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.7;
@@ -307,9 +369,16 @@ export function drawBoots(
       // Dress shoe: thin stitching line
       ctx.beginPath();
       const tx1 = side === 'left' ? ox - 2 : cx - 2;
-      const tx2 = side === 'left' ? cx + 4  : ox - 4;
+      const tx2 = side === 'left' ? cx + 4 : ox - 4;
       ctx.moveTo(tx1, ankleY + bootH * 0.2);
-      ctx.bezierCurveTo(tx1 + sign * 2, ankleY + bootH * 0.5, tx2 + sign * 2, ankleY + bootH * 0.7, tx2, groundY - soleH - 1);
+      ctx.bezierCurveTo(
+        tx1 + sign * 2,
+        ankleY + bootH * 0.5,
+        tx2 + sign * 2,
+        ankleY + bootH * 0.7,
+        tx2,
+        groundY - soleH - 1
+      );
       ctx.strokeStyle = '#555555';
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.5;
@@ -337,15 +406,16 @@ export function drawJacketBody(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
   pal: CharPalette,
-  variant: SuitVariant,
+  variant: SuitVariant
 ): void {
   const { cx, neckBot, shoulderY, shoulderW, waistY, waistW, hipY, hipW } = sk;
-  const sw   = shoulderW / 2;
-  const ww   = waistW / 2;
-  const hw   = hipW / 2;
+  const sw = shoulderW / 2;
+  const ww = waistW / 2;
+  const hw = hipW / 2;
 
   // Shoulder padding for executive / armor
-  const padExtra = (variant === 'double_breasted' || variant === 'armor_suit') ? 8 : 0;
+  const padExtra =
+    variant === 'double_breasted' || variant === 'armor_suit' ? 8 : 0;
 
   // Left body half
   ctx.save();
@@ -353,32 +423,88 @@ export function drawJacketBody(
   // Start at neck-left
   ctx.moveTo(cx - 12, neckBot);
   // Shoulder curve left
-  ctx.bezierCurveTo(cx - sw * 0.5, neckBot + 4, cx - sw - padExtra, shoulderY + 4, cx - sw - padExtra, shoulderY + 8);
+  ctx.bezierCurveTo(
+    cx - sw * 0.5,
+    neckBot + 4,
+    cx - sw - padExtra,
+    shoulderY + 4,
+    cx - sw - padExtra,
+    shoulderY + 8
+  );
   // Down outer arm edge to waist
-  ctx.bezierCurveTo(cx - sw - padExtra - 2, shoulderY + (waistY - shoulderY) * 0.35, cx - ww - 4, waistY - 10, cx - ww, waistY);
+  ctx.bezierCurveTo(
+    cx - sw - padExtra - 2,
+    shoulderY + (waistY - shoulderY) * 0.35,
+    cx - ww - 4,
+    waistY - 10,
+    cx - ww,
+    waistY
+  );
   // Waist to hip flare
-  ctx.bezierCurveTo(cx - ww - 2, waistY + (hipY - waistY) * 0.4, cx - hw, hipY - 6, cx - hw, hipY);
+  ctx.bezierCurveTo(
+    cx - ww - 2,
+    waistY + (hipY - waistY) * 0.4,
+    cx - hw,
+    hipY - 6,
+    cx - hw,
+    hipY
+  );
   // Bottom center
   ctx.lineTo(cx, hipY);
   // Center-front back up to collar
   ctx.lineTo(cx, neckBot + 2);
   ctx.closePath();
 
-  fillGradLR(ctx, cx - sw - padExtra - 4, cx + 2, pal.suitDark, pal.suit, pal.suitLight);
+  fillGradLR(
+    ctx,
+    cx - sw - padExtra - 4,
+    cx + 2,
+    pal.suitDark,
+    pal.suit,
+    pal.suitLight
+  );
   ctx.fill();
   stroke(ctx, pal.outline, 2);
 
   // Right body half
   ctx.beginPath();
   ctx.moveTo(cx + 12, neckBot);
-  ctx.bezierCurveTo(cx + sw * 0.5, neckBot + 4, cx + sw + padExtra, shoulderY + 4, cx + sw + padExtra, shoulderY + 8);
-  ctx.bezierCurveTo(cx + sw + padExtra + 2, shoulderY + (waistY - shoulderY) * 0.35, cx + ww + 4, waistY - 10, cx + ww, waistY);
-  ctx.bezierCurveTo(cx + ww + 2, waistY + (hipY - waistY) * 0.4, cx + hw, hipY - 6, cx + hw, hipY);
+  ctx.bezierCurveTo(
+    cx + sw * 0.5,
+    neckBot + 4,
+    cx + sw + padExtra,
+    shoulderY + 4,
+    cx + sw + padExtra,
+    shoulderY + 8
+  );
+  ctx.bezierCurveTo(
+    cx + sw + padExtra + 2,
+    shoulderY + (waistY - shoulderY) * 0.35,
+    cx + ww + 4,
+    waistY - 10,
+    cx + ww,
+    waistY
+  );
+  ctx.bezierCurveTo(
+    cx + ww + 2,
+    waistY + (hipY - waistY) * 0.4,
+    cx + hw,
+    hipY - 6,
+    cx + hw,
+    hipY
+  );
   ctx.lineTo(cx, hipY);
   ctx.lineTo(cx, neckBot + 2);
   ctx.closePath();
 
-  fillGradLR(ctx, cx - 2, cx + sw + padExtra + 4, pal.suitLight, pal.suit, pal.suitDark);
+  fillGradLR(
+    ctx,
+    cx - 2,
+    cx + sw + padExtra + 4,
+    pal.suitLight,
+    pal.suit,
+    pal.suitDark
+  );
   ctx.fill();
   stroke(ctx, pal.outline, 2);
 
@@ -403,12 +529,12 @@ export function drawJacketBody(
 
   // Buttons
   const buttonCount = variant === 'double_breasted' ? 4 : 2;
-  const btnSpacing  = (hipY - waistY + 20) / (buttonCount + 1);
-  const btnY0       = waistY - 20;
+  const btnSpacing = (hipY - waistY + 20) / (buttonCount + 1);
+  const btnY0 = waistY - 20;
   for (let i = 0; i < buttonCount; i++) {
     const by = btnY0 + btnSpacing * (i + 1);
     const bxOffset = variant === 'double_breasted' ? 10 : 0;
-    [-bxOffset - 4, bxOffset + 4].forEach(bx => {
+    [-bxOffset - 4, bxOffset + 4].forEach((bx) => {
       if (variant !== 'double_breasted' && bx !== -4) return;
       ctx.beginPath();
       ctx.arc(cx + bx, by, 3, 0, Math.PI * 2);
@@ -423,9 +549,23 @@ export function drawJacketBody(
     // Left chest plate
     ctx.beginPath();
     ctx.moveTo(cx - 8, shoulderY + 12);
-    ctx.bezierCurveTo(cx - sw * 0.7, shoulderY + 16, cx - sw * 0.65, waistY - 20, cx - ww * 0.5, waistY - 10);
+    ctx.bezierCurveTo(
+      cx - sw * 0.7,
+      shoulderY + 16,
+      cx - sw * 0.65,
+      waistY - 20,
+      cx - ww * 0.5,
+      waistY - 10
+    );
     ctx.lineTo(cx - 6, waistY - 8);
-    ctx.bezierCurveTo(cx - 6, waistY - 30, cx - sw * 0.3, shoulderY + 30, cx - 6, shoulderY + 14);
+    ctx.bezierCurveTo(
+      cx - 6,
+      waistY - 30,
+      cx - sw * 0.3,
+      shoulderY + 30,
+      cx - 6,
+      shoulderY + 14
+    );
     ctx.closePath();
     ctx.fillStyle = pal.suitLight;
     ctx.globalAlpha = 0.35;
@@ -435,9 +575,23 @@ export function drawJacketBody(
     // Right chest plate
     ctx.beginPath();
     ctx.moveTo(cx + 8, shoulderY + 12);
-    ctx.bezierCurveTo(cx + sw * 0.7, shoulderY + 16, cx + sw * 0.65, waistY - 20, cx + ww * 0.5, waistY - 10);
+    ctx.bezierCurveTo(
+      cx + sw * 0.7,
+      shoulderY + 16,
+      cx + sw * 0.65,
+      waistY - 20,
+      cx + ww * 0.5,
+      waistY - 10
+    );
     ctx.lineTo(cx + 6, waistY - 8);
-    ctx.bezierCurveTo(cx + 6, waistY - 30, cx + sw * 0.3, shoulderY + 30, cx + 6, shoulderY + 14);
+    ctx.bezierCurveTo(
+      cx + 6,
+      waistY - 30,
+      cx + sw * 0.3,
+      shoulderY + 30,
+      cx + 6,
+      shoulderY + 14
+    );
     ctx.closePath();
     ctx.fillStyle = pal.suitLight;
     ctx.globalAlpha = 0.35;
@@ -483,7 +637,7 @@ export function drawLapels(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
   pal: CharPalette,
-  variant: SuitVariant,
+  variant: SuitVariant
 ): void {
   const { cx, neckBot, shoulderY, waistY } = sk;
   const collarBase = neckBot + 4;
@@ -498,11 +652,39 @@ export function drawLapels(
     // Outer fold
     ctx.beginPath();
     ctx.moveTo(cx - tw, neckBot - th * 0.3);
-    ctx.bezierCurveTo(cx - tw + 2, neckBot + th * 0.3, cx - tw + 4, neckBot + th, cx - 6, neckBot + th);
+    ctx.bezierCurveTo(
+      cx - tw + 2,
+      neckBot + th * 0.3,
+      cx - tw + 4,
+      neckBot + th,
+      cx - 6,
+      neckBot + th
+    );
     ctx.lineTo(cx + 6, neckBot + th);
-    ctx.bezierCurveTo(cx + tw - 4, neckBot + th, cx + tw - 2, neckBot + th * 0.3, cx + tw, neckBot - th * 0.3);
-    ctx.bezierCurveTo(cx + tw * 0.7, neckBot - 4, cx + 10, neckBot - 8, cx, neckBot - 6);
-    ctx.bezierCurveTo(cx - 10, neckBot - 8, cx - tw * 0.7, neckBot - 4, cx - tw, neckBot - th * 0.3);
+    ctx.bezierCurveTo(
+      cx + tw - 4,
+      neckBot + th,
+      cx + tw - 2,
+      neckBot + th * 0.3,
+      cx + tw,
+      neckBot - th * 0.3
+    );
+    ctx.bezierCurveTo(
+      cx + tw * 0.7,
+      neckBot - 4,
+      cx + 10,
+      neckBot - 8,
+      cx,
+      neckBot - 6
+    );
+    ctx.bezierCurveTo(
+      cx - 10,
+      neckBot - 8,
+      cx - tw * 0.7,
+      neckBot - 4,
+      cx - tw,
+      neckBot - th * 0.3
+    );
     ctx.closePath();
     fillGradTB(ctx, neckBot - th * 0.3, neckBot + th, pal.suit, pal.suitDark);
     ctx.fill();
@@ -510,7 +692,14 @@ export function drawLapels(
     // Fold crease
     ctx.beginPath();
     ctx.moveTo(cx - tw + 4, neckBot + 4);
-    ctx.bezierCurveTo(cx - 8, neckBot + th * 0.6, cx + 8, neckBot + th * 0.6, cx + tw - 4, neckBot + 4);
+    ctx.bezierCurveTo(
+      cx - 8,
+      neckBot + th * 0.6,
+      cx + 8,
+      neckBot + th * 0.6,
+      cx + tw - 4,
+      neckBot + 4
+    );
     ctx.strokeStyle = pal.suitDark;
     ctx.lineWidth = 1.5;
     ctx.globalAlpha = 0.6;
@@ -526,9 +715,23 @@ export function drawLapels(
     // Stand collar left
     ctx.beginPath();
     ctx.moveTo(cx - 2, neckBot - 6);
-    ctx.bezierCurveTo(cx - cw, neckBot - 4, cx - cw - 2, collarBase + 10, cx - cw + 2, collarBase + 18);
+    ctx.bezierCurveTo(
+      cx - cw,
+      neckBot - 4,
+      cx - cw - 2,
+      collarBase + 10,
+      cx - cw + 2,
+      collarBase + 18
+    );
     ctx.lineTo(cx - 4, collarBase + 16);
-    ctx.bezierCurveTo(cx - 6, collarBase + 8, cx - 4, neckBot + 2, cx - 2, neckBot + 1);
+    ctx.bezierCurveTo(
+      cx - 6,
+      collarBase + 8,
+      cx - 4,
+      neckBot + 2,
+      cx - 2,
+      neckBot + 1
+    );
     ctx.closePath();
     fillGradLR(ctx, cx - cw - 4, cx - 2, pal.suitDark, pal.suit, pal.suitLight);
     ctx.fill();
@@ -536,9 +739,23 @@ export function drawLapels(
     // Stand collar right
     ctx.beginPath();
     ctx.moveTo(cx + 2, neckBot - 6);
-    ctx.bezierCurveTo(cx + cw, neckBot - 4, cx + cw + 2, collarBase + 10, cx + cw - 2, collarBase + 18);
+    ctx.bezierCurveTo(
+      cx + cw,
+      neckBot - 4,
+      cx + cw + 2,
+      collarBase + 10,
+      cx + cw - 2,
+      collarBase + 18
+    );
     ctx.lineTo(cx + 4, collarBase + 16);
-    ctx.bezierCurveTo(cx + 6, collarBase + 8, cx + 4, neckBot + 2, cx + 2, neckBot + 1);
+    ctx.bezierCurveTo(
+      cx + 6,
+      collarBase + 8,
+      cx + 4,
+      neckBot + 2,
+      cx + 2,
+      neckBot + 1
+    );
     ctx.closePath();
     fillGradLR(ctx, cx + 2, cx + cw + 4, pal.suitLight, pal.suit, pal.suitDark);
     ctx.fill();
@@ -562,21 +779,47 @@ export function drawLapels(
     // Gorget / plate collar
     ctx.beginPath();
     ctx.moveTo(cx - 20, neckBot);
-    ctx.bezierCurveTo(cx - 22, neckBot + 8, cx - 18, collarBase + 22, cx - 8, collarBase + 28);
+    ctx.bezierCurveTo(
+      cx - 22,
+      neckBot + 8,
+      cx - 18,
+      collarBase + 22,
+      cx - 8,
+      collarBase + 28
+    );
     ctx.lineTo(cx + 8, collarBase + 28);
-    ctx.bezierCurveTo(cx + 18, collarBase + 22, cx + 22, neckBot + 8, cx + 20, neckBot);
-    ctx.bezierCurveTo(cx + 14, neckBot - 4, cx - 14, neckBot - 4, cx - 20, neckBot);
+    ctx.bezierCurveTo(
+      cx + 18,
+      collarBase + 22,
+      cx + 22,
+      neckBot + 8,
+      cx + 20,
+      neckBot
+    );
+    ctx.bezierCurveTo(
+      cx + 14,
+      neckBot - 4,
+      cx - 14,
+      neckBot - 4,
+      cx - 20,
+      neckBot
+    );
     ctx.closePath();
-    const gGorget = ctx.createLinearGradient(cx - 22, neckBot, cx + 22, neckBot);
-    gGorget.addColorStop(0,   pal.suitDark);
+    const gGorget = ctx.createLinearGradient(
+      cx - 22,
+      neckBot,
+      cx + 22,
+      neckBot
+    );
+    gGorget.addColorStop(0, pal.suitDark);
     gGorget.addColorStop(0.4, pal.suitLight);
     gGorget.addColorStop(0.6, pal.suitLight);
-    gGorget.addColorStop(1,   pal.suitDark);
+    gGorget.addColorStop(1, pal.suitDark);
     ctx.fillStyle = gGorget;
     ctx.fill();
     stroke(ctx, pal.outline, 2);
     // Rivet detail
-    [cx - 14, cx, cx + 14].forEach(rx => {
+    [cx - 14, cx, cx + 14].forEach((rx) => {
       ctx.beginPath();
       ctx.arc(rx, collarBase + 10, 2, 0, Math.PI * 2);
       ctx.fillStyle = '#D0C080';
@@ -587,8 +830,8 @@ export function drawLapels(
   }
 
   // Classic / double_breasted / three_piece / blazer_casual — notched or peak lapels
-  const isPeak   = variant === 'double_breasted';
-  const lapelW   = isPeak ? 28 : 22;
+  const isPeak = variant === 'double_breasted';
+  const lapelW = isPeak ? 28 : 22;
   const lapelTip = isPeak ? shoulderY + 20 : shoulderY + 28;
 
   // Left lapel
@@ -603,10 +846,24 @@ export function drawLapels(
     ctx.lineTo(cx - lapelW, lapelTip);
     ctx.lineTo(cx - lapelW + 6, lapelTip + 10);
   }
-  ctx.bezierCurveTo(cx - lapelW * 0.5, lapelBottom + 10, cx - 12, lapelBottom + 4, cx - 6, lapelBottom);
+  ctx.bezierCurveTo(
+    cx - lapelW * 0.5,
+    lapelBottom + 10,
+    cx - 12,
+    lapelBottom + 4,
+    cx - 6,
+    lapelBottom
+  );
   ctx.lineTo(cx - 4, collarBase + 10);
   ctx.closePath();
-  fillGradLR(ctx, cx - lapelW - 6, cx - 3, pal.suitDark, pal.suit, pal.suitLight);
+  fillGradLR(
+    ctx,
+    cx - lapelW - 6,
+    cx - 3,
+    pal.suitDark,
+    pal.suit,
+    pal.suitLight
+  );
   ctx.fill();
   stroke(ctx, pal.outline, 1.5);
 
@@ -620,10 +877,24 @@ export function drawLapels(
     ctx.lineTo(cx + lapelW, lapelTip);
     ctx.lineTo(cx + lapelW - 6, lapelTip + 10);
   }
-  ctx.bezierCurveTo(cx + lapelW * 0.5, lapelBottom + 10, cx + 12, lapelBottom + 4, cx + 6, lapelBottom);
+  ctx.bezierCurveTo(
+    cx + lapelW * 0.5,
+    lapelBottom + 10,
+    cx + 12,
+    lapelBottom + 4,
+    cx + 6,
+    lapelBottom
+  );
   ctx.lineTo(cx + 4, collarBase + 10);
   ctx.closePath();
-  fillGradLR(ctx, cx + 3, cx + lapelW + 6, pal.suitLight, pal.suit, pal.suitDark);
+  fillGradLR(
+    ctx,
+    cx + 3,
+    cx + lapelW + 6,
+    pal.suitLight,
+    pal.suit,
+    pal.suitDark
+  );
   ctx.fill();
   stroke(ctx, pal.outline, 1.5);
 
@@ -677,7 +948,7 @@ export function drawLapels(
 export function drawShirtTie(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
-  pal: CharPalette,
+  pal: CharPalette
 ): void {
   const { cx, neckBot, waistY } = sk;
   const collarBase = neckBot + 4;
@@ -688,9 +959,23 @@ export function drawShirtTie(
   // Shirt center strip
   ctx.beginPath();
   ctx.moveTo(cx - 6, collarBase + 4);
-  ctx.bezierCurveTo(cx - 8, collarBase + 20, cx - 7, shirtVisible - 10, cx - 5, shirtVisible);
+  ctx.bezierCurveTo(
+    cx - 8,
+    collarBase + 20,
+    cx - 7,
+    shirtVisible - 10,
+    cx - 5,
+    shirtVisible
+  );
   ctx.lineTo(cx + 5, shirtVisible);
-  ctx.bezierCurveTo(cx + 7, shirtVisible - 10, cx + 8, collarBase + 20, cx + 6, collarBase + 4);
+  ctx.bezierCurveTo(
+    cx + 7,
+    shirtVisible - 10,
+    cx + 8,
+    collarBase + 20,
+    cx + 6,
+    collarBase + 4
+  );
   ctx.closePath();
   ctx.fillStyle = pal.shirt;
   ctx.fill();
@@ -699,9 +984,23 @@ export function drawShirtTie(
   // Left collar
   ctx.beginPath();
   ctx.moveTo(cx - 4, collarBase);
-  ctx.bezierCurveTo(cx - 14, collarBase - 2, cx - 18, collarBase + 8, cx - 16, collarBase + 16);
+  ctx.bezierCurveTo(
+    cx - 14,
+    collarBase - 2,
+    cx - 18,
+    collarBase + 8,
+    cx - 16,
+    collarBase + 16
+  );
   ctx.lineTo(cx - 6, collarBase + 12);
-  ctx.bezierCurveTo(cx - 4, collarBase + 6, cx - 4, collarBase + 3, cx - 4, collarBase);
+  ctx.bezierCurveTo(
+    cx - 4,
+    collarBase + 6,
+    cx - 4,
+    collarBase + 3,
+    cx - 4,
+    collarBase
+  );
   ctx.closePath();
   ctx.fillStyle = pal.shirt;
   ctx.fill();
@@ -709,9 +1008,23 @@ export function drawShirtTie(
   // Right collar
   ctx.beginPath();
   ctx.moveTo(cx + 4, collarBase);
-  ctx.bezierCurveTo(cx + 14, collarBase - 2, cx + 18, collarBase + 8, cx + 16, collarBase + 16);
+  ctx.bezierCurveTo(
+    cx + 14,
+    collarBase - 2,
+    cx + 18,
+    collarBase + 8,
+    cx + 16,
+    collarBase + 16
+  );
   ctx.lineTo(cx + 6, collarBase + 12);
-  ctx.bezierCurveTo(cx + 4, collarBase + 6, cx + 4, collarBase + 3, cx + 4, collarBase);
+  ctx.bezierCurveTo(
+    cx + 4,
+    collarBase + 6,
+    cx + 4,
+    collarBase + 3,
+    cx + 4,
+    collarBase
+  );
   ctx.closePath();
   ctx.fillStyle = pal.shirt;
   ctx.fill();
@@ -726,22 +1039,41 @@ export function drawShirtTie(
   }
 
   // Tie
-  const tieKnotY  = collarBase + 14;
-  const tieTopW   = 6;
-  const tieMidW   = 11;
-  const tieBotY   = shirtVisible - 4;
-  const tieBotW   = 9;
+  const tieKnotY = collarBase + 14;
+  const tieTopW = 6;
+  const tieMidW = 11;
+  const tieBotY = shirtVisible - 4;
+  const tieBotW = 9;
 
   // Tie body
   ctx.beginPath();
   ctx.moveTo(cx - tieKnotY * 0 - 4, tieKnotY);
-  ctx.bezierCurveTo(cx - tieMidW, tieKnotY + (tieBotY - tieKnotY) * 0.3, cx - tieBotW, tieBotY - 16, cx - tieBotW + 2, tieBotY - 8);
+  ctx.bezierCurveTo(
+    cx - tieMidW,
+    tieKnotY + (tieBotY - tieKnotY) * 0.3,
+    cx - tieBotW,
+    tieBotY - 16,
+    cx - tieBotW + 2,
+    tieBotY - 8
+  );
   ctx.lineTo(cx, tieBotY + 8); // point
   ctx.lineTo(cx + tieBotW - 2, tieBotY - 8);
-  ctx.bezierCurveTo(cx + tieBotW, tieBotY - 16, cx + tieMidW, tieKnotY + (tieBotY - tieKnotY) * 0.3, cx + 4, tieKnotY);
+  ctx.bezierCurveTo(
+    cx + tieBotW,
+    tieBotY - 16,
+    cx + tieMidW,
+    tieKnotY + (tieBotY - tieKnotY) * 0.3,
+    cx + 4,
+    tieKnotY
+  );
   ctx.closePath();
 
-  const tieGrad = ctx.createLinearGradient(cx - tieMidW, tieKnotY, cx + tieMidW, tieBotY);
+  const tieGrad = ctx.createLinearGradient(
+    cx - tieMidW,
+    tieKnotY,
+    cx + tieMidW,
+    tieBotY
+  );
   tieGrad.addColorStop(0, pal.tie);
   tieGrad.addColorStop(0.5, pal.suitAccent);
   tieGrad.addColorStop(1, pal.suitDark);
@@ -752,7 +1084,14 @@ export function drawShirtTie(
   // Tie highlight stripe
   ctx.beginPath();
   ctx.moveTo(cx - 2, tieKnotY + 10);
-  ctx.bezierCurveTo(cx - 1, tieKnotY + (tieBotY - tieKnotY) * 0.5, cx - 2, tieBotY - 14, cx - 1, tieBotY);
+  ctx.bezierCurveTo(
+    cx - 1,
+    tieKnotY + (tieBotY - tieKnotY) * 0.5,
+    cx - 2,
+    tieBotY - 14,
+    cx - 1,
+    tieBotY
+  );
   ctx.strokeStyle = pal.suitLight;
   ctx.lineWidth = 1.5;
   ctx.globalAlpha = 0.4;
@@ -762,8 +1101,22 @@ export function drawShirtTie(
   // Tie knot
   ctx.beginPath();
   ctx.moveTo(cx - tieTopW, tieKnotY);
-  ctx.bezierCurveTo(cx - tieTopW + 1, tieKnotY - 6, cx + tieTopW - 1, tieKnotY - 6, cx + tieTopW, tieKnotY);
-  ctx.bezierCurveTo(cx + tieTopW - 2, tieKnotY + 6, cx - tieTopW + 2, tieKnotY + 6, cx - tieTopW, tieKnotY);
+  ctx.bezierCurveTo(
+    cx - tieTopW + 1,
+    tieKnotY - 6,
+    cx + tieTopW - 1,
+    tieKnotY - 6,
+    cx + tieTopW,
+    tieKnotY
+  );
+  ctx.bezierCurveTo(
+    cx + tieTopW - 2,
+    tieKnotY + 6,
+    cx - tieTopW + 2,
+    tieKnotY + 6,
+    cx - tieTopW,
+    tieKnotY
+  );
   ctx.closePath();
   ctx.fillStyle = pal.suitAccent;
   ctx.fill();
@@ -787,54 +1140,82 @@ export function drawJacketArms(
   sk: Skeleton,
   pal: CharPalette,
   variant: SuitVariant,
+  armsUp = false
 ): void {
   const { cx, shoulderY, shoulderW, elbowY, handY, armW } = sk;
   const sw = shoulderW / 2;
   const aw = armW / 2;
-  const padExtra = (variant === 'double_breasted' || variant === 'armor_suit') ? 8 : 0;
+  const padExtra =
+    variant === 'double_breasted' || variant === 'armor_suit' ? 8 : 0;
 
   // Rolled sleeves for casual/engineering
   const isRolled = variant === 'blazer_casual';
 
   const drawArm = (side: 'left' | 'right'): void => {
-    const sign    = side === 'left' ? -1 : 1;
+    const sign = side === 'left' ? -1 : 1;
     const shouldX = cx + sign * (sw + padExtra);
-    const elbowX  = cx + sign * (sw + padExtra * 0.5 + 6);
-    const handX   = cx + sign * (sw * 0.6 + 4);
+    const elbowX = cx + sign * (sw + padExtra * 0.5 + 6);
+    const handX = cx + sign * (sw * 0.6 + 4);
 
     // Sleeve body
     ctx.beginPath();
     // Outer edge: shoulder → elbow → hand
     ctx.moveTo(shouldX, shoulderY + 10);
     ctx.bezierCurveTo(
-      shouldX + sign * 4, shoulderY + (elbowY - shoulderY) * 0.4,
-      elbowX + sign * 2,  elbowY - 6,
-      elbowX, elbowY,
+      shouldX + sign * 4,
+      shoulderY + (elbowY - shoulderY) * 0.4,
+      elbowX + sign * 2,
+      elbowY - 6,
+      elbowX,
+      elbowY
     );
     ctx.bezierCurveTo(
-      elbowX - sign * 2, elbowY + (handY - elbowY) * 0.4,
-      handX + sign * aw, handY - 8,
-      handX + sign * aw, handY,
+      elbowX - sign * 2,
+      elbowY + (handY - elbowY) * 0.4,
+      handX + sign * aw,
+      handY - 8,
+      handX + sign * aw,
+      handY
     );
     // Cuff bottom
     ctx.lineTo(handX - sign * aw, handY);
     // Inner edge: hand → elbow → shoulder
     ctx.bezierCurveTo(
-      handX - sign * aw, handY - 8,
-      elbowX - sign * (aw + 4), elbowY + (handY - elbowY) * 0.4,
-      elbowX - sign * (aw + 2), elbowY,
+      handX - sign * aw,
+      handY - 8,
+      elbowX - sign * (aw + 4),
+      elbowY + (handY - elbowY) * 0.4,
+      elbowX - sign * (aw + 2),
+      elbowY
     );
     ctx.bezierCurveTo(
-      elbowX - sign * (aw + 4), elbowY - 6,
-      shouldX - sign * aw, shoulderY + (elbowY - shoulderY) * 0.4,
-      shouldX - sign * aw, shoulderY + 10,
+      elbowX - sign * (aw + 4),
+      elbowY - 6,
+      shouldX - sign * aw,
+      shoulderY + (elbowY - shoulderY) * 0.4,
+      shouldX - sign * aw,
+      shoulderY + 10
     );
     ctx.closePath();
 
     if (side === 'left') {
-      fillGradLR(ctx, shouldX - aw - 2, shouldX + 2, pal.suitDark, pal.suit, pal.suitLight);
+      fillGradLR(
+        ctx,
+        shouldX - aw - 2,
+        shouldX + 2,
+        pal.suitDark,
+        pal.suit,
+        pal.suitLight
+      );
     } else {
-      fillGradLR(ctx, shouldX - 2, shouldX + aw + 2, pal.suitLight, pal.suit, pal.suitDark);
+      fillGradLR(
+        ctx,
+        shouldX - 2,
+        shouldX + aw + 2,
+        pal.suitLight,
+        pal.suit,
+        pal.suitDark
+      );
     }
     ctx.fill();
     stroke(ctx, pal.outline, 2);
@@ -842,7 +1223,14 @@ export function drawJacketArms(
     // Elbow shading crease
     ctx.beginPath();
     ctx.moveTo(elbowX + sign * aw * 0.5, elbowY - 8);
-    ctx.bezierCurveTo(elbowX + sign * aw * 0.3, elbowY + 4, elbowX - sign * aw * 0.1, elbowY + 6, elbowX - sign * aw * 0.4, elbowY + 2);
+    ctx.bezierCurveTo(
+      elbowX + sign * aw * 0.3,
+      elbowY + 4,
+      elbowX - sign * aw * 0.1,
+      elbowY + 6,
+      elbowX - sign * aw * 0.4,
+      elbowY + 2
+    );
     ctx.strokeStyle = pal.suitDark;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.4;
@@ -890,8 +1278,20 @@ export function drawJacketArms(
       const vy0 = elbowY + (handY - elbowY) * 0.15;
       const vy1 = handY - 2;
       ctx.beginPath();
-      roundRect(ctx, Math.min(vx0, vx1), vy0, Math.abs(vx1 - vx0), vy1 - vy0, 4);
-      const vGrad = ctx.createLinearGradient(Math.min(vx0, vx1), 0, Math.max(vx0, vx1), 0);
+      roundRect(
+        ctx,
+        Math.min(vx0, vx1),
+        vy0,
+        Math.abs(vx1 - vx0),
+        vy1 - vy0,
+        4
+      );
+      const vGrad = ctx.createLinearGradient(
+        Math.min(vx0, vx1),
+        0,
+        Math.max(vx0, vx1),
+        0
+      );
       vGrad.addColorStop(0, pal.suitDark);
       vGrad.addColorStop(0.45, pal.suitLight);
       vGrad.addColorStop(1, pal.suitDark);
@@ -902,7 +1302,7 @@ export function drawJacketArms(
       stroke(ctx, pal.outline, 1.5);
       // Rivet row
       const midX = (Math.min(vx0, vx1) + Math.max(vx0, vx1)) / 2;
-      [vy0 + 8, vy0 + (vy1 - vy0) * 0.5, vy1 - 8].forEach(ry => {
+      [vy0 + 8, vy0 + (vy1 - vy0) * 0.5, vy1 - 8].forEach((ry) => {
         ctx.beginPath();
         ctx.arc(midX + sign * aw * 0.5, ry, 2, 0, Math.PI * 2);
         ctx.fillStyle = '#C0A840';
@@ -922,15 +1322,20 @@ export function drawJacketArms(
   };
 
   ctx.save();
-  drawArm('left');
-  drawArm('right');
+  if (armsUp) {
+    withArmRaised(ctx, sk, 'left', () => drawArm('left'));
+    withArmRaised(ctx, sk, 'right', () => drawArm('right'));
+  } else {
+    drawArm('left');
+    drawArm('right');
+  }
 
   // Shoulder epaulettes for military
   if (variant === 'military') {
-    (['left', 'right'] as const).forEach(side => {
+    (['left', 'right'] as const).forEach((side) => {
       const sign = side === 'left' ? -1 : 1;
-      const epX  = cx + sign * (sw + padExtra);
-      const epY  = shoulderY + 4;
+      const epX = cx + sign * (sw + padExtra);
+      const epY = shoulderY + 4;
       ctx.beginPath();
       ctx.moveTo(epX - sign * 14, epY - 4);
       ctx.lineTo(epX + sign * 4, epY - 6);
@@ -960,13 +1365,14 @@ function drawClassicSuit(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'classic');
   drawBoots(ctx, sk, pal, 'classic');
   drawJacketBody(ctx, sk, pal, 'classic');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'classic');
-  drawJacketArms(ctx, sk, pal, 'classic');
+  drawJacketArms(ctx, sk, pal, 'classic', armsUp);
 }
 
 function drawDoubleBreasted(
@@ -974,13 +1380,14 @@ function drawDoubleBreasted(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'double_breasted');
   drawBoots(ctx, sk, pal, 'double_breasted');
   drawJacketBody(ctx, sk, pal, 'double_breasted');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'double_breasted');
-  drawJacketArms(ctx, sk, pal, 'double_breasted');
+  drawJacketArms(ctx, sk, pal, 'double_breasted', armsUp);
 }
 
 function drawThreePiece(
@@ -988,13 +1395,14 @@ function drawThreePiece(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'three_piece');
   drawBoots(ctx, sk, pal, 'three_piece');
   drawJacketBody(ctx, sk, pal, 'three_piece');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'three_piece');
-  drawJacketArms(ctx, sk, pal, 'three_piece');
+  drawJacketArms(ctx, sk, pal, 'three_piece', armsUp);
 }
 
 function drawTurtleneck(
@@ -1002,13 +1410,14 @@ function drawTurtleneck(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'turtleneck');
   drawBoots(ctx, sk, pal, 'turtleneck');
   drawJacketBody(ctx, sk, pal, 'turtleneck');
   // No shirt/tie for turtleneck — lapel draws the collar
   drawLapels(ctx, sk, pal, 'turtleneck');
-  drawJacketArms(ctx, sk, pal, 'turtleneck');
+  drawJacketArms(ctx, sk, pal, 'turtleneck', armsUp);
 }
 
 function drawBlazerCasual(
@@ -1016,13 +1425,14 @@ function drawBlazerCasual(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'blazer_casual');
   drawBoots(ctx, sk, pal, 'blazer_casual');
   drawJacketBody(ctx, sk, pal, 'blazer_casual');
   drawShirtTie(ctx, sk, pal);
   drawLapels(ctx, sk, pal, 'blazer_casual');
-  drawJacketArms(ctx, sk, pal, 'blazer_casual');
+  drawJacketArms(ctx, sk, pal, 'blazer_casual', armsUp);
 }
 
 function drawMilitary(
@@ -1030,13 +1440,14 @@ function drawMilitary(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'military');
   drawBoots(ctx, sk, pal, 'military');
   drawJacketBody(ctx, sk, pal, 'military');
   // No tie for military; collar rendered in lapels
   drawLapels(ctx, sk, pal, 'military');
-  drawJacketArms(ctx, sk, pal, 'military');
+  drawJacketArms(ctx, sk, pal, 'military', armsUp);
   // Utility belt
   _drawUtilityBelt(ctx, sk, pal);
 }
@@ -1046,6 +1457,7 @@ function drawRobe(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   const { cx, neckBot, shoulderY, shoulderW, waistY, hipY, hipW, ankleY } = sk;
   const sw = shoulderW / 2;
@@ -1055,13 +1467,48 @@ function drawRobe(
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - 10, neckBot + 6);
-  ctx.bezierCurveTo(cx - sw - 2, shoulderY + 6, cx - sw - 8, waistY - 10, cx - hw - 14, hipY + 10);
-  ctx.bezierCurveTo(cx - hw - 16, hipY + 30, cx - hw - 12, ankleY - 20, cx - hw - 6, ankleY + 2);
+  ctx.bezierCurveTo(
+    cx - sw - 2,
+    shoulderY + 6,
+    cx - sw - 8,
+    waistY - 10,
+    cx - hw - 14,
+    hipY + 10
+  );
+  ctx.bezierCurveTo(
+    cx - hw - 16,
+    hipY + 30,
+    cx - hw - 12,
+    ankleY - 20,
+    cx - hw - 6,
+    ankleY + 2
+  );
   ctx.lineTo(cx + hw + 6, ankleY + 2);
-  ctx.bezierCurveTo(cx + hw + 12, ankleY - 20, cx + hw + 16, hipY + 30, cx + hw + 14, hipY + 10);
-  ctx.bezierCurveTo(cx + sw + 8, waistY - 10, cx + sw + 2, shoulderY + 6, cx + 10, neckBot + 6);
+  ctx.bezierCurveTo(
+    cx + hw + 12,
+    ankleY - 20,
+    cx + hw + 16,
+    hipY + 30,
+    cx + hw + 14,
+    hipY + 10
+  );
+  ctx.bezierCurveTo(
+    cx + sw + 8,
+    waistY - 10,
+    cx + sw + 2,
+    shoulderY + 6,
+    cx + 10,
+    neckBot + 6
+  );
   ctx.closePath();
-  fillGradLR(ctx, cx - sw - 16, cx + sw + 16, pal.suitDark, pal.suit, pal.suitDark);
+  fillGradLR(
+    ctx,
+    cx - sw - 16,
+    cx + sw + 16,
+    pal.suitDark,
+    pal.suit,
+    pal.suitDark
+  );
   ctx.fill();
   stroke(ctx, pal.outline, 2);
 
@@ -1097,29 +1544,58 @@ function drawRobe(
   stroke(ctx, pal.outline, 1.5);
 
   // Robe wide sleeves
-  (['left', 'right'] as const).forEach(side => {
+  (['left', 'right'] as const).forEach((side) => {
     const sign = side === 'left' ? -1 : 1;
     const sx = cx + sign * (sw + 2);
     const ex = cx + sign * (sw + 18);
-    ctx.beginPath();
-    ctx.moveTo(sx, shoulderY + 8);
-    ctx.bezierCurveTo(sx + sign * 6, shoulderY + 30, ex + sign * 4, waistY + 10, ex, waistY + 30);
-    ctx.bezierCurveTo(ex - sign * 8, waistY + 40, sx - sign * 4, waistY + 20, sx - sign * 8, waistY - 10);
-    ctx.closePath();
-    if (side === 'left') {
-      fillGradLR(ctx, ex - 4, sx + 2, pal.suitDark, pal.suit, pal.suitLight);
+    const drawSleeve = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(sx, shoulderY + 8);
+      ctx.bezierCurveTo(
+        sx + sign * 6,
+        shoulderY + 30,
+        ex + sign * 4,
+        waistY + 10,
+        ex,
+        waistY + 30
+      );
+      ctx.bezierCurveTo(
+        ex - sign * 8,
+        waistY + 40,
+        sx - sign * 4,
+        waistY + 20,
+        sx - sign * 8,
+        waistY - 10
+      );
+      ctx.closePath();
+      if (side === 'left') {
+        fillGradLR(ctx, ex - 4, sx + 2, pal.suitDark, pal.suit, pal.suitLight);
+      } else {
+        fillGradLR(ctx, sx - 2, ex + 4, pal.suitLight, pal.suit, pal.suitDark);
+      }
+      ctx.fill();
+      stroke(ctx, pal.outline, 2);
+      // Cuff trim
+      ctx.beginPath();
+      ctx.moveTo(sx - sign * 8, waistY - 5);
+      ctx.bezierCurveTo(
+        cx + sign * sw * 0.4,
+        waistY + 25,
+        ex - sign * 4,
+        waistY + 35,
+        ex,
+        waistY + 30
+      );
+      ctx.strokeStyle = pal.suitAccent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    };
+
+    if (armsUp) {
+      withArmRaised(ctx, sk, side, drawSleeve);
     } else {
-      fillGradLR(ctx, sx - 2, ex + 4, pal.suitLight, pal.suit, pal.suitDark);
+      drawSleeve();
     }
-    ctx.fill();
-    stroke(ctx, pal.outline, 2);
-    // Cuff trim
-    ctx.beginPath();
-    ctx.moveTo(sx - sign * 8, waistY - 5);
-    ctx.bezierCurveTo(cx + sign * sw * 0.4, waistY + 25, ex - sign * 4, waistY + 35, ex, waistY + 30);
-    ctx.strokeStyle = pal.suitAccent;
-    ctx.lineWidth = 3;
-    ctx.stroke();
   });
 
   drawLapels(ctx, sk, pal, 'classic');
@@ -1131,12 +1607,13 @@ function drawArmorSuit(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   drawTrousers(ctx, sk, pal, 'armor_suit');
   drawBoots(ctx, sk, pal, 'armor_suit');
   drawJacketBody(ctx, sk, pal, 'armor_suit');
   drawLapels(ctx, sk, pal, 'armor_suit');
-  drawJacketArms(ctx, sk, pal, 'armor_suit');
+  drawJacketArms(ctx, sk, pal, 'armor_suit', armsUp);
   _drawUtilityBelt(ctx, sk, pal);
 }
 
@@ -1148,7 +1625,7 @@ function drawArmorSuit(
 function _drawUtilityBelt(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
-  pal: CharPalette,
+  pal: CharPalette
 ): void {
   const { cx, waistY, waistW } = sk;
   const bh = 14;
@@ -1193,31 +1670,32 @@ export function drawSuit(
   sk: Skeleton,
   pal: CharPalette,
   cfg: CharConfig,
+  armsUp = false
 ): void {
   switch (cfg.suitVariant) {
     case 'classic':
-      drawClassicSuit(ctx, sk, pal, cfg);
+      drawClassicSuit(ctx, sk, pal, cfg, armsUp);
       break;
     case 'double_breasted':
-      drawDoubleBreasted(ctx, sk, pal, cfg);
+      drawDoubleBreasted(ctx, sk, pal, cfg, armsUp);
       break;
     case 'three_piece':
-      drawThreePiece(ctx, sk, pal, cfg);
+      drawThreePiece(ctx, sk, pal, cfg, armsUp);
       break;
     case 'turtleneck':
-      drawTurtleneck(ctx, sk, pal, cfg);
+      drawTurtleneck(ctx, sk, pal, cfg, armsUp);
       break;
     case 'blazer_casual':
-      drawBlazerCasual(ctx, sk, pal, cfg);
+      drawBlazerCasual(ctx, sk, pal, cfg, armsUp);
       break;
     case 'military':
-      drawMilitary(ctx, sk, pal, cfg);
+      drawMilitary(ctx, sk, pal, cfg, armsUp);
       break;
     case 'robe':
-      drawRobe(ctx, sk, pal, cfg);
+      drawRobe(ctx, sk, pal, cfg, armsUp);
       break;
     case 'armor_suit':
-      drawArmorSuit(ctx, sk, pal, cfg);
+      drawArmorSuit(ctx, sk, pal, cfg, armsUp);
       break;
     default: {
       // Exhaustive fallback — treat unknown as classic

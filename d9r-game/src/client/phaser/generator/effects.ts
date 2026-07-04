@@ -50,17 +50,17 @@ function rgba(hex: string, alpha: number): string {
 // ---------------------------------------------------------------------------
 
 const AURA_HEX: Record<AuraColor, string> = {
-  none:   '#888888',
-  red:    '#ff2200',
+  none: '#888888',
+  red: '#ff2200',
   orange: '#ff7700',
   yellow: '#ffee00',
-  green:  '#00cc44',
-  blue:   '#2244ff',
+  green: '#00cc44',
+  blue: '#2244ff',
   indigo: '#4400cc',
   violet: '#aa00ff',
-  white:  '#ffffff',
-  black:  '#330033',
-  gold:   '#ffcc00',
+  white: '#ffffff',
+  black: '#330033',
+  gold: '#ffcc00',
   silver: '#bbccdd',
 };
 
@@ -76,7 +76,7 @@ const AURA_HEX: Record<AuraColor, string> = {
 export function drawAura(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
-  cfg: CharConfig,
+  cfg: CharConfig
 ): void {
   if (cfg.auraColor === 'none') return;
 
@@ -88,10 +88,10 @@ export function drawAura(
   ctx.globalCompositeOperation = 'screen';
 
   const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 200);
-  grad.addColorStop(0,    rgba(hex, 0.28));
-  grad.addColorStop(0.40, rgba(hex, 0.18));
+  grad.addColorStop(0, rgba(hex, 0.28));
+  grad.addColorStop(0.4, rgba(hex, 0.18));
   grad.addColorStop(0.75, rgba(hex, 0.08));
-  grad.addColorStop(1,    rgba(hex, 0));
+  grad.addColorStop(1, rgba(hex, 0));
 
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
@@ -110,17 +110,30 @@ export function drawAura(
 export function drawMagicEffect(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
-  cfg: CharConfig,
+  cfg: CharConfig
 ): void {
   const el = cfg.element as MagicElement;
   switch (el) {
-    case 'none':      return;
-    case 'lightning': drawLightning(ctx, sk); break;
-    case 'fire':      drawFire(ctx, sk);      break;
-    case 'ice':       drawIce(ctx, sk);       break;
-    case 'shadow':    drawShadow(ctx, sk);    break;
-    case 'holy':      drawHoly(ctx, sk);      break;
-    case 'nature':    drawNature(ctx, sk);    break;
+    case 'none':
+      return;
+    case 'lightning':
+      drawLightning(ctx, sk);
+      break;
+    case 'fire':
+      drawFire(ctx, sk);
+      break;
+    case 'ice':
+      drawIce(ctx, sk);
+      break;
+    case 'shadow':
+      drawShadow(ctx, sk);
+      break;
+    case 'holy':
+      drawHoly(ctx, sk);
+      break;
+    case 'nature':
+      drawNature(ctx, sk);
+      break;
   }
 }
 
@@ -139,9 +152,9 @@ function drawLightning(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   const targets: [number, number][] = [
     [sk.cx - 110, sk.shoulderY - 40],
     [sk.cx + 110, sk.shoulderY - 40],
-    [sk.cx - 90,  sk.waistY + 30],
-    [sk.cx + 90,  sk.waistY + 30],
-    [sk.cx,       sk.headCy - sk.headH * 0.6 - 40],
+    [sk.cx - 90, sk.waistY + 30],
+    [sk.cx + 90, sk.waistY + 30],
+    [sk.cx, sk.headCy - sk.headH * 0.6 - 40],
   ];
 
   ctx.save();
@@ -217,22 +230,36 @@ function drawFire(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
       const flameW = 8 + rng() * 6;
 
       const cpX1 = bx + (rng() - 0.5) * 18;
-      const cpY1 = ey - height * 0.40;
+      const cpY1 = ey - height * 0.4;
       const cpX2 = bx + (rng() - 0.5) * 12;
       const cpY2 = ey - height * 0.75;
       const tipX = bx + (rng() - 0.5) * 8;
       const tipY = ey - height;
 
       const grad = ctx.createLinearGradient(bx, ey, tipX, tipY);
-      grad.addColorStop(0,    rgba('#ff6600', 0.85));
+      grad.addColorStop(0, rgba('#ff6600', 0.85));
       grad.addColorStop(0.35, rgba('#ff2200', 0.75));
-      grad.addColorStop(0.70, rgba('#ff8800', 0.60));
-      grad.addColorStop(1,    rgba('#ffaa00', 0));
+      grad.addColorStop(0.7, rgba('#ff8800', 0.6));
+      grad.addColorStop(1, rgba('#ffaa00', 0));
 
       ctx.beginPath();
       ctx.moveTo(bx - flameW * 0.5, ey);
-      ctx.bezierCurveTo(cpX1 - flameW * 0.3, cpY1, cpX2 - flameW * 0.1, cpY2, tipX, tipY);
-      ctx.bezierCurveTo(cpX2 + flameW * 0.1, cpY2, cpX1 + flameW * 0.3, cpY1, bx + flameW * 0.5, ey);
+      ctx.bezierCurveTo(
+        cpX1 - flameW * 0.3,
+        cpY1,
+        cpX2 - flameW * 0.1,
+        cpY2,
+        tipX,
+        tipY
+      );
+      ctx.bezierCurveTo(
+        cpX2 + flameW * 0.1,
+        cpY2,
+        cpX1 + flameW * 0.3,
+        cpY1,
+        bx + flameW * 0.5,
+        ey
+      );
       ctx.closePath();
 
       ctx.fillStyle = grad;
@@ -262,7 +289,7 @@ function drawIce(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
     [cx + spreadX + 10, sk.waistY],
     [cx - spreadX + 10, midY + 30],
     [cx + spreadX - 10, midY + 30],
-    [cx,                sk.headCy - sk.headH * 0.5 - 40],
+    [cx, sk.headCy - sk.headH * 0.5 - 40],
   ];
 
   ctx.save();
@@ -281,7 +308,7 @@ function drawHexCrystal(
   cx: number,
   cy: number,
   r: number,
-  rng: () => number,
+  rng: () => number
 ): void {
   const rotation = rng() * Math.PI;
   const SIDES = 6;
@@ -298,13 +325,13 @@ function drawHexCrystal(
   ctx.closePath();
 
   const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-  grad.addColorStop(0,   rgba('#ddf8ff', 0.70));
+  grad.addColorStop(0, rgba('#ddf8ff', 0.7));
   grad.addColorStop(0.5, rgba('#88eeff', 0.55));
-  grad.addColorStop(1,   rgba('#aaddff', 0.20));
+  grad.addColorStop(1, rgba('#aaddff', 0.2));
   ctx.fillStyle = grad;
   ctx.fill();
 
-  ctx.strokeStyle = rgba('#ccf4ff', 0.80);
+  ctx.strokeStyle = rgba('#ccf4ff', 0.8);
   ctx.lineWidth = 0.8;
   ctx.stroke();
 
@@ -333,10 +360,17 @@ function drawShadow(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   // Dark vignette
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  const vgrad = ctx.createRadialGradient(sk.cx, sk.waistY, 60, sk.cx, sk.waistY, 230);
-  vgrad.addColorStop(0,   rgba('#220033', 0));
+  const vgrad = ctx.createRadialGradient(
+    sk.cx,
+    sk.waistY,
+    60,
+    sk.cx,
+    sk.waistY,
+    230
+  );
+  vgrad.addColorStop(0, rgba('#220033', 0));
   vgrad.addColorStop(0.6, rgba('#220033', 0.12));
-  vgrad.addColorStop(1,   rgba('#110022', 0.35));
+  vgrad.addColorStop(1, rgba('#110022', 0));
   ctx.fillStyle = vgrad;
   ctx.fillRect(0, 0, 512, 512);
   ctx.restore();
@@ -355,29 +389,50 @@ function drawShadow(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
     const cp1x = wx + (rng() - 0.5) * 20;
     const cp1y = baseY - height * 0.35;
     const cp2x = wx + (rng() - 0.5) * 28;
-    const cp2y = baseY - height * 0.70;
+    const cp2y = baseY - height * 0.7;
     const tipX = wx + (rng() - 0.5) * 16;
     const tipY = baseY - height;
 
     const grad = ctx.createLinearGradient(wx, baseY, tipX, tipY);
-    grad.addColorStop(0,   rgba('#440055', 0.55));
-    grad.addColorStop(0.5, rgba('#330044', 0.30));
-    grad.addColorStop(1,   rgba('#220033', 0));
+    grad.addColorStop(0, rgba('#440055', 0.55));
+    grad.addColorStop(0.5, rgba('#330044', 0.3));
+    grad.addColorStop(1, rgba('#220033', 0));
 
     ctx.beginPath();
     ctx.moveTo(wx - wispW * 0.4, baseY);
-    ctx.bezierCurveTo(cp1x - wispW * 0.2, cp1y, cp2x - wispW * 0.1, cp2y, tipX, tipY);
-    ctx.bezierCurveTo(cp2x + wispW * 0.1, cp2y, cp1x + wispW * 0.2, cp1y, wx + wispW * 0.4, baseY);
+    ctx.bezierCurveTo(
+      cp1x - wispW * 0.2,
+      cp1y,
+      cp2x - wispW * 0.1,
+      cp2y,
+      tipX,
+      tipY
+    );
+    ctx.bezierCurveTo(
+      cp2x + wispW * 0.1,
+      cp2y,
+      cp1x + wispW * 0.2,
+      cp1y,
+      wx + wispW * 0.4,
+      baseY
+    );
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
   }
 
   // Ground shadow pool
-  const footGrad = ctx.createRadialGradient(sk.cx, sk.groundY, 0, sk.cx, sk.groundY, 60);
-  footGrad.addColorStop(0,   rgba('#440055', 0.40));
-  footGrad.addColorStop(0.5, rgba('#220033', 0.20));
-  footGrad.addColorStop(1,   rgba('#110022', 0));
+  const footGrad = ctx.createRadialGradient(
+    sk.cx,
+    sk.groundY,
+    0,
+    sk.cx,
+    sk.groundY,
+    60
+  );
+  footGrad.addColorStop(0, rgba('#440055', 0.4));
+  footGrad.addColorStop(0.5, rgba('#220033', 0.2));
+  footGrad.addColorStop(1, rgba('#110022', 0));
   ctx.fillStyle = footGrad;
   ctx.beginPath();
   ctx.ellipse(sk.cx, sk.groundY, 60, 18, 0, 0, Math.PI * 2);
@@ -402,7 +457,7 @@ function drawHoly(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   // Elliptical halo stroke
   ctx.beginPath();
   ctx.ellipse(haloX, haloY, haloRX + 8, haloRY + 5, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = rgba('#ffdd44', 0.90);
+  ctx.strokeStyle = rgba('#ffdd44', 0.9);
   ctx.lineWidth = 5;
   ctx.shadowColor = '#ffee88';
   ctx.shadowBlur = 18;
@@ -411,7 +466,7 @@ function drawHoly(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   // Bright inner ring
   ctx.beginPath();
   ctx.ellipse(haloX, haloY, haloRX + 2, haloRY + 1, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = rgba('#ffffff', 0.70);
+  ctx.strokeStyle = rgba('#ffffff', 0.7);
   ctx.lineWidth = 2;
   ctx.shadowBlur = 6;
   ctx.stroke();
@@ -443,10 +498,17 @@ function drawHoly(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   }
 
   // Gentle golden body glow
-  const bodyGlow = ctx.createRadialGradient(sk.cx, sk.waistY, 0, sk.cx, sk.waistY, 190);
-  bodyGlow.addColorStop(0,   rgba('#ffee88', 0.12));
+  const bodyGlow = ctx.createRadialGradient(
+    sk.cx,
+    sk.waistY,
+    0,
+    sk.cx,
+    sk.waistY,
+    190
+  );
+  bodyGlow.addColorStop(0, rgba('#ffee88', 0.12));
   bodyGlow.addColorStop(0.5, rgba('#ffdd44', 0.07));
-  bodyGlow.addColorStop(1,   rgba('#ffcc00', 0));
+  bodyGlow.addColorStop(1, rgba('#ffcc00', 0));
   ctx.fillStyle = bodyGlow;
   ctx.shadowBlur = 0;
   ctx.fillRect(0, 0, 512, 512);
@@ -484,7 +546,7 @@ function drawVineSpiral(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
   rng: () => number,
-  side: -1 | 1,
+  side: -1 | 1
 ): void {
   const baseX = sk.cx + side * (sk.shoulderW * 0.5 + 20);
   const baseY = sk.groundY;
@@ -513,7 +575,7 @@ function drawVineSpiral(
   }
   ctx.strokeStyle = '#228822';
   ctx.lineWidth = 2;
-  ctx.globalAlpha = 0.70;
+  ctx.globalAlpha = 0.7;
   ctx.shadowColor = '#44bb44';
   ctx.shadowBlur = 6;
   ctx.stroke();
@@ -532,7 +594,7 @@ function drawLeaf(
   cy: number,
   size: number,
   angle: number,
-  rng: () => number,
+  rng: () => number
 ): void {
   ctx.save();
   ctx.translate(cx, cy);
@@ -544,7 +606,7 @@ function drawLeaf(
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.bezierCurveTo(-size * 0.5, -size * 0.4, -size * 0.3, -size, 0, -size);
-  ctx.bezierCurveTo( size * 0.3, -size,  size * 0.5, -size * 0.4, 0, 0);
+  ctx.bezierCurveTo(size * 0.3, -size, size * 0.5, -size * 0.4, 0, 0);
   ctx.closePath();
 
   ctx.fillStyle = rgba(col, 0.65);
@@ -575,8 +637,12 @@ function drawLeaf(
 export function drawRarityShine(
   ctx: CanvasRenderingContext2D,
   sk: Skeleton,
-  cfg: CharConfig,
+  cfg: CharConfig
 ): void {
+  // Shadow-element characters (security roles) skip rarity shine entirely —
+  // the glow outline reads as a stray coloured square against their dark vignette.
+  if (cfg.element === 'shadow') return;
+
   switch (cfg.rarity as HeroRarity) {
     case 'common':
     case 'uncommon':
@@ -600,9 +666,9 @@ function drawRareShimmer(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
 
-  const suitTop   = sk.shoulderY;
-  const suitBot   = sk.hipY;
-  const suitLeft  = sk.cx - sk.shoulderW * 0.5 - sk.armW;
+  const suitTop = sk.shoulderY;
+  const suitBot = sk.hipY;
+  const suitLeft = sk.cx - sk.shoulderW * 0.5 - sk.armW;
   const suitRight = sk.cx + sk.shoulderW * 0.5 + sk.armW;
   const suitW = suitRight - suitLeft;
   const suitH = suitBot - suitTop;
@@ -614,13 +680,13 @@ function drawRareShimmer(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   const shY2 = suitBot;
 
   const shimmer = ctx.createLinearGradient(shX1, shY1, shX2, shY2);
-  shimmer.addColorStop(0,    rgba('#4488ff', 0));
+  shimmer.addColorStop(0, rgba('#4488ff', 0));
   shimmer.addColorStop(0.35, rgba('#aaccff', 0));
   shimmer.addColorStop(0.48, rgba('#aaccff', 0.45));
-  shimmer.addColorStop(0.50, rgba('#ffffff', 0.60));
+  shimmer.addColorStop(0.5, rgba('#ffffff', 0.6));
   shimmer.addColorStop(0.52, rgba('#aaccff', 0.45));
   shimmer.addColorStop(0.65, rgba('#4488ff', 0));
-  shimmer.addColorStop(1,    rgba('#4488ff', 0));
+  shimmer.addColorStop(1, rgba('#4488ff', 0));
 
   ctx.save();
   ctx.beginPath();
@@ -639,30 +705,30 @@ function drawEpicOutline(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
 
-  const bodyLeft  = sk.cx - sk.shoulderW * 0.5 - sk.armW - 4;
+  const bodyLeft = sk.cx - sk.shoulderW * 0.5 - sk.armW - 4;
   const bodyRight = sk.cx + sk.shoulderW * 0.5 + sk.armW + 4;
-  const bodyTop   = sk.shoulderY - 6;
-  const bodyBot   = sk.groundY + 4;
-  const radius    = 12;
+  const bodyTop = sk.shoulderY - 6;
+  const bodyBot = sk.groundY + 4;
+  const radius = 12;
 
   const roundedRect = (): void => {
     ctx.beginPath();
     ctx.moveTo(bodyLeft + radius, bodyTop);
     ctx.lineTo(bodyRight - radius, bodyTop);
-    ctx.quadraticCurveTo(bodyRight, bodyTop,  bodyRight, bodyTop + radius);
+    ctx.quadraticCurveTo(bodyRight, bodyTop, bodyRight, bodyTop + radius);
     ctx.lineTo(bodyRight, bodyBot - radius);
-    ctx.quadraticCurveTo(bodyRight, bodyBot,  bodyRight - radius, bodyBot);
+    ctx.quadraticCurveTo(bodyRight, bodyBot, bodyRight - radius, bodyBot);
     ctx.lineTo(bodyLeft + radius, bodyBot);
-    ctx.quadraticCurveTo(bodyLeft, bodyBot,  bodyLeft, bodyBot - radius);
+    ctx.quadraticCurveTo(bodyLeft, bodyBot, bodyLeft, bodyBot - radius);
     ctx.lineTo(bodyLeft, bodyTop + radius);
-    ctx.quadraticCurveTo(bodyLeft, bodyTop,  bodyLeft + radius, bodyTop);
+    ctx.quadraticCurveTo(bodyLeft, bodyTop, bodyLeft + radius, bodyTop);
     ctx.closePath();
   };
 
   // Outer purple glow
   ctx.shadowColor = '#cc44ff';
   ctx.shadowBlur = 20;
-  ctx.strokeStyle = rgba('#bb33ff', 0.80);
+  ctx.strokeStyle = rgba('#bb33ff', 0.8);
   ctx.lineWidth = 3;
   roundedRect();
   ctx.stroke();
@@ -689,24 +755,41 @@ function drawLegendaryShine(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
   ctx.globalCompositeOperation = 'screen';
 
   // 1. Warm gold body glow
-  const bodyGlow = ctx.createRadialGradient(sk.cx, sk.waistY, 20, sk.cx, sk.waistY, 220);
-  bodyGlow.addColorStop(0,   rgba('#ffcc00', 0.20));
+  const bodyGlow = ctx.createRadialGradient(
+    sk.cx,
+    sk.waistY,
+    20,
+    sk.cx,
+    sk.waistY,
+    220
+  );
+  bodyGlow.addColorStop(0, rgba('#ffcc00', 0.2));
   bodyGlow.addColorStop(0.45, rgba('#ffaa00', 0.12));
-  bodyGlow.addColorStop(0.8,  rgba('#ff8800', 0.05));
-  bodyGlow.addColorStop(1,    rgba('#ff8800', 0));
+  bodyGlow.addColorStop(0.8, rgba('#ff8800', 0.05));
+  bodyGlow.addColorStop(1, rgba('#ff8800', 0));
   ctx.fillStyle = bodyGlow;
   ctx.fillRect(0, 0, 512, 512);
 
   // 2. Main starburst at chest
-  drawStarburst(ctx, sk.cx, lerp(sk.shoulderY, sk.waistY, 0.35), 45, 14, '#ffcc00', '#ffee88');
+  drawStarburst(
+    ctx,
+    sk.cx,
+    lerp(sk.shoulderY, sk.waistY, 0.35),
+    45,
+    14,
+    '#ffcc00',
+    '#ffee88'
+  );
 
   // 3. Small starburst near head
   drawStarburst(
     ctx,
     sk.cx + sk.headW * 0.4,
     sk.headCy - sk.headH * 0.3,
-    22, 8,
-    '#ffdd44', '#ffffff',
+    22,
+    8,
+    '#ffdd44',
+    '#ffffff'
   );
 
   // 4. Sweeping arcs
@@ -716,8 +799,8 @@ function drawLegendaryShine(ctx: CanvasRenderingContext2D, sk: Skeleton): void {
 
   const arcSpans: [number, number][] = [
     [-0.55 * Math.PI, -0.25 * Math.PI],
-    [ 0.05 * Math.PI,  0.28 * Math.PI],
-    [-0.15 * Math.PI,  0.05 * Math.PI],
+    [0.05 * Math.PI, 0.28 * Math.PI],
+    [-0.15 * Math.PI, 0.05 * Math.PI],
   ];
 
   for (const [startA, endA] of arcSpans) {
@@ -759,7 +842,7 @@ function drawStarburst(
   radius: number,
   spokes: number,
   innerCol: string,
-  outerCol: string,
+  outerCol: string
 ): void {
   for (let i = 0; i < spokes; i++) {
     const angle = (i / spokes) * Math.PI * 2;
@@ -768,7 +851,7 @@ function drawStarburst(
     const ey = cy + Math.sin(angle) * lineLen;
 
     const grad = ctx.createLinearGradient(cx, cy, ex, ey);
-    grad.addColorStop(0, rgba(innerCol, 0.80));
+    grad.addColorStop(0, rgba(innerCol, 0.8));
     grad.addColorStop(1, rgba(outerCol, 0));
 
     ctx.beginPath();
@@ -787,7 +870,7 @@ function drawSparkle(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  r: number,
+  r: number
 ): void {
   ctx.save();
   ctx.globalAlpha = 0.75;
