@@ -117,8 +117,8 @@ export const RaidView = ({
             onClick={() => onAction('skill')}
             disabled={battle.status !== 'active' || !canUseSkill(activeHero)}
           >
-            {activeHero && activeHero.skillCooldown > 0
-              ? `CD:${activeHero.skillCooldown}`
+            {activeHero && !canUseSkill(activeHero)
+              ? `IP:${activeHero.ip}`
               : 'Skill'}
           </button>
           <button

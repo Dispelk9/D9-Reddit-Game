@@ -13,8 +13,10 @@ export type HeroSlotRef = {
   icon: Phaser.GameObjects.Image;
   hpBarFill: Phaser.GameObjects.Rectangle;
   lbBarFill: Phaser.GameObjects.Rectangle;
+  ipBarFill: Phaser.GameObjects.Rectangle;
   hpText: Phaser.GameObjects.Text;
   lbText: Phaser.GameObjects.Text;
+  ipText: Phaser.GameObjects.Text;
   objects: Array<Phaser.GameObjects.GameObject>;
   iconCX: number;
   iconCY: number;

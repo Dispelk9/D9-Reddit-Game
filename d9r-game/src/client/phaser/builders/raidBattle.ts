@@ -265,6 +265,26 @@ export function buildHeroGrid(scene: GameScene): void {
       })
       .setOrigin(0, 0);
 
+    // ── IP (Insanity Point) bar + text ─────────────────────────────────
+    const ipBarY = sy + 54;
+    const ipBarBg = scene.add
+      .rectangle(sx + TEXT_X_OFF, ipBarY, BAR_W, 5, COLORS.track)
+      .setOrigin(0, 0.5);
+    const ipBarFill = scene.add
+      .rectangle(sx + TEXT_X_OFF, ipBarY, BAR_W, 5, COLORS.insanity)
+      .setOrigin(0, 0.5);
+
+    const ipText = scene.add
+      .text(sx + TEXT_X_OFF, ipBarY + 7, 'IP —', {
+        fontSize: '9px',
+        fontStyle: 'bold',
+        fontFamily: FONT.sans,
+        color: '#e879f9',
+        stroke: '#000000',
+        strokeThickness: 2,
+      })
+      .setOrigin(0, 0);
+
     // ── Cell-wide hit area for attack (above buttons) ─────────────────
     const heroIdx = i;
     const cellHit = scene.add
@@ -348,6 +368,9 @@ export function buildHeroGrid(scene: GameScene): void {
       lbBarBg,
       lbBarFill,
       lbText,
+      ipBarBg,
+      ipBarFill,
+      ipText,
       cellHit,
       actedDim,
       shieldIcon,
@@ -357,8 +380,10 @@ export function buildHeroGrid(scene: GameScene): void {
       icon,
       hpBarFill,
       lbBarFill,
+      ipBarFill,
       hpText,
       lbText,
+      ipText,
       objects: [
         cellBg,
         icon,
@@ -368,6 +393,9 @@ export function buildHeroGrid(scene: GameScene): void {
         lbBarBg,
         lbBarFill,
         lbText,
+        ipBarBg,
+        ipBarFill,
+        ipText,
         cellHit,
         sklBg,
         sklText,

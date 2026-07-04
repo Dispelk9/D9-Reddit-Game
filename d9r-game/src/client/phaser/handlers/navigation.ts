@@ -18,6 +18,7 @@ import {
   getEffectiveHeroRarity,
   getHeroProgress,
   getScaledStats,
+  getLootStatBonuses,
   getUpgradeCost,
   sellLoot,
   equipLoot,
@@ -32,11 +33,22 @@ import {
   getActiveHero,
   createBattleState,
 } from '../../../shared/game/logic/combat';
+import { getSkillIpCost } from '../../../shared/game/logic/combatCalcs';
 import { ENERGY_COST } from '../scenes/GameSceneTypes';
 import { COLORS, FONT, RARITY_COLOR, W, H, PAD } from '../constants';
 import { getEquipmentIcon } from '../builders/heroesLoot';
 import { showBattleTransition } from './transition';
+import type { StatBlock } from '../../../shared/game/types';
 export { showBattleTransition };
+
+const STAT_LABELS: Record<keyof StatBlock, string> = {
+  hp: 'HP',
+  atk: 'ATK',
+  def: 'DEF',
+  mag: 'MAG',
+  res: 'RES',
+  spd: 'SPD',
+};
 
 export function handleContinue(scene: GameScene): void {
   if (!scene.profile) {
@@ -153,9 +165,21 @@ export function showDetail(scene: GameScene, heroId: string): void {
   );
   scene.detailRarityText.setText(rarity);
 
-  [stats.hp, stats.atk, stats.def, stats.mag, stats.res, stats.spd].forEach(
-    (v, i) => scene.detailStatValues[i]?.setText(String(v))
-  );
+  const lootBonuses = getLootStatBonuses(scene.profile, heroId);
+  (['hp', 'atk', 'def', 'mag', 'res', 'spd'] as const).forEach((stat, i) => {
+    const valText = scene.detailStatValues[i];
+    const bonusText = scene.detailStatBonusValues[i];
+    if (!valText || !bonusText) return;
+
+    valText.setText(String(stats[stat]));
+    const bonus = lootBonuses[stat] ?? 0;
+    if (bonus > 0) {
+      bonusText.setText(`+${bonus}`);
+      bonusText.setPosition(valText.x + valText.width + 4, valText.y + 3);
+    } else {
+      bonusText.setText('');
+    }
+  });
 
   const skillChoices = getHeroSkillChoicesForLevel(hero, progress.level);
   const nextSkill = getNextHeroSkillUnlock(hero, progress.level);
@@ -210,7 +234,8 @@ export function openSkillChoice(scene: GameScene, heroIndex?: number): void {
 
   scene.skillChoiceRefs.forEach((ref, index) => {
     const skill = skillChoices[index];
-    const available = Boolean(skill);
+    const ipCost = skill ? getSkillIpCost(skill) : 0;
+    const available = Boolean(skill) && activeHero.ip >= ipCost;
     ref.nameText
       .setText(skill ? skill.name : 'No skill')
       .setAlpha(available ? 1 : 0.35);
@@ -218,7 +243,7 @@ export function openSkillChoice(scene: GameScene, heroIndex?: number): void {
       .setText(skill ? skill.summary : '')
       .setAlpha(available ? 1 : 0.35);
     ref.metaText
-      .setText(skill ? skill.kind.toUpperCase() : '')
+      .setText(skill ? `${skill.kind.toUpperCase()} · ${ipCost} IP` : '')
       .setAlpha(available ? 1 : 0.35);
     if (available) {
       ref.hit.setInteractive({ useHandCursor: true });
@@ -595,17 +620,7 @@ export function showLootDetail(scene: GameScene, itemId: string): void {
     (RARITY_COLOR[item.rarity] ?? COLORS.rarityCommon)
       .toString(16)
       .padStart(6, '0');
-  const statLabel =
-    (
-      {
-        hp: 'HP',
-        atk: 'ATK',
-        def: 'DEF',
-        mag: 'MAG',
-        res: 'RES',
-        spd: 'SPD',
-      } as Record<string, string>
-    )[item.stat] ?? item.stat.toUpperCase();
+  const statLabel = STAT_LABELS[item.stat] ?? item.stat.toUpperCase();
   objs.push(
     scene.add
       .text(
@@ -622,17 +637,23 @@ export function showLootDetail(scene: GameScene, itemId: string): void {
   );
 
   const bonusLevel = item.bonusLevel ?? 0;
+  const extraStatsLabel = item.extraStats
+    ? Object.entries(item.extraStats)
+        .map(([s, v]) => `${STAT_LABELS[s as keyof StatBlock] ?? s.toUpperCase()} +${v}`)
+        .join('  ·  ')
+    : '';
   objs.push(
     scene.add
       .text(
         textX,
         sheetY + 50,
-        `DMG +${item.bonus}  ·  Tier ${bonusLevel}/${LOOT_BONUS_LEVEL_MAX}`,
+        `${statLabel} +${item.bonus}${extraStatsLabel ? `  ·  ${extraStatsLabel}` : ''}  ·  Tier ${bonusLevel}/${LOOT_BONUS_LEVEL_MAX}`,
         {
           fontSize: '11px',
           fontStyle: 'bold',
           fontFamily: FONT.sans,
           color: '#059669',
+          wordWrap: { width: W - textX - PAD * 4 },
         }
       )
       .setOrigin(0, 0)

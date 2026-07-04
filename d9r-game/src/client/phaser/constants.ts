@@ -36,6 +36,7 @@ export const COLORS = {
 
   hp: 0x10b981,
   charge: 0xeab308,
+  insanity: 0xd946ef,
   damage: 0xef4444,
   heal: 0x60a5fa,
   ult: 0xfbbf24,

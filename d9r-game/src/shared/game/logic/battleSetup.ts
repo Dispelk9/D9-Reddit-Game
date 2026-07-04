@@ -19,7 +19,7 @@ import {
   getScaledStats,
 } from './progression';
 import type { BattleHero, BattleState, PlayerSave, RaidBoss } from '../types';
-import { createLogEntry } from './combatCalcs';
+import { createLogEntry, MAX_IP } from './combatCalcs';
 
 export type CreateBattleStateOptions = {
   raidLevel?: number;
@@ -61,7 +61,8 @@ const buildBattleHero = (
     res: stats.res + (lb.res ?? 0),
     spd: stats.spd + (lb.spd ?? 0),
     charge: 0,
-    skillCooldown: 0,
+    ip: MAX_IP,
+    maxIp: MAX_IP,
     skill: skillOptions[0] ?? getHeroSkillForLevel(template, progress.level),
     skillOptions,
     ultimate: template.ultimate,

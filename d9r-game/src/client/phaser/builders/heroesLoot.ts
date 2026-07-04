@@ -247,6 +247,7 @@ export function buildDetailSheet(scene: GameScene): void {
   const statTileH = 36;
   const statsY = sheetY + 72;
   const statValueTexts: Phaser.GameObjects.Text[] = [];
+  const statBonusTexts: Phaser.GameObjects.Text[] = [];
 
   statLabels.forEach((lbl, i) => {
     const col = i % 3,
@@ -280,8 +281,21 @@ export function buildDetailSheet(scene: GameScene): void {
       .setOrigin(0, 0);
     statValueTexts.push(val);
     objs.push(val);
+
+    // Equipment bonus badge — repositioned after the base value's width in showDetail()
+    const bonus = scene.add
+      .text(tx + PAD, ty + 20, '', {
+        fontSize: '10px',
+        fontStyle: 'bold',
+        fontFamily: FONT.sans,
+        color: '#059669',
+      })
+      .setOrigin(0, 0);
+    statBonusTexts.push(bonus);
+    objs.push(bonus);
   });
   scene.detailStatValues = statValueTexts;
+  scene.detailStatBonusValues = statBonusTexts;
 
   // Skill / Ultimate panels
   const skillY = statsY + statTileH * 2 + 12;

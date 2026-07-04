@@ -101,7 +101,7 @@ export const App = () => {
       }
 
       if (action === 'skill' && !canUseSkill(activeHero)) {
-        setMessage(`Skill cooldown: ${activeHero?.skillCooldown ?? 0}`);
+        setMessage(`Not enough IP: ${activeHero?.ip ?? 0}/${activeHero?.maxIp ?? 0}`);
         return;
       }
 
